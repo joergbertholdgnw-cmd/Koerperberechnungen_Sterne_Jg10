@@ -30,8 +30,37 @@
     return zahlenAusEingabe(eingabe).some((z) => Math.abs(z - sollwert) <= grenze);
   }
 
+  // Gezielte Rückmeldung zu einer falschen Eingabe. Gibt einen Hinweis zurück oder "" (dann neutraler Text).
+  // Reihenfolge: hinterlegte Fehlerwerte der Teilaufgabe, dann allgemeine Muster, dann „knapp daneben“.
+  function diagnose(eingabe, teil) {
+    const werte = zahlenAusEingabe(eingabe);
+    if (!werte.length) return "";
+    const trifft = (soll, tol = TOLERANZ) => werte.some((z) => Math.abs(z - soll) <= Math.max(Math.abs(soll) * tol, 0.005));
+    for (const f of teil.fehler || []) if (trifft(f.wert)) return f.text;
+    const w = teil.wert;
+    if (teil.einheit === "°") {
+      if (trifft((w * Math.PI) / 180)) return "Dein Ergebnis ist im Bogenmaß. Stelle den Taschenrechner auf DEG (Grad).";
+      if (w !== 90 && trifft(180 - w)) return "Prüfe, ob der Winkel spitz oder stumpf sein muss.";
+    } else {
+      const volumen = /³$/.test(teil.einheit);
+      if (volumen && ["kegel", "pyramide"].includes(teil.satz) && trifft(3 * w))
+        return "Dein Ergebnis ist genau dreimal so groß. Hast du den Faktor ⅓ vergessen?";
+      for (const k of [2, 4, 8]) {
+        if (trifft(k * w) || trifft(w / k)) {
+          const wie = { 2: "doppelt", 4: "viermal", 8: "achtmal" }[k];
+          return trifft(k * w)
+            ? `Dein Ergebnis ist genau ${wie} so groß wie die Lösung. Hast du Radius und Durchmesser verwechselt oder einen Faktor (z. B. ½) vergessen?`
+            : `Dein Ergebnis ist genau ${k === 2 ? "halb" : k === 4 ? "ein Viertel" : "ein Achtel"} so groß wie die Lösung. Hast du Radius und Durchmesser verwechselt?`;
+        }
+      }
+    }
+    if (trifft(w, 0.05)) return "Du bist nah dran. Hast du mit stark gerundeten Zwischenergebnissen weitergerechnet?";
+    return "";
+  }
+
   const ziel = typeof window !== "undefined" ? window : globalThis;
   ziel.zahlenAusEingabe = zahlenAusEingabe;
   ziel.istRichtig = istRichtig;
-  if (typeof module !== "undefined") module.exports = { zahlenAusEingabe, istRichtig, TOLERANZ };
+  ziel.diagnose = diagnose;
+  if (typeof module !== "undefined") module.exports = { zahlenAusEingabe, istRichtig, diagnose, TOLERANZ };
 })();

@@ -5,10 +5,11 @@ Lernapp mit 18 Anwendungsaufgaben zu Kreis, Zylinder, Kegel, Pyramide und Kugel.
 - **★ Basis** (Aufgaben 1–6), **★★ Standard** (7–12), **★★★ Expert** (13–18). Jede Teilaufgabe hat zusätzlich ein eigenes Niveau.
 - Jede Aufgabe hat 3 bis 6 Teilaufgaben mit je zwei Hilfen ohne Lösung.
 - Die App prüft jede Eingabe sofort (±1 % Toleranz, zwei Versuche) und schickt das Ergebnis nach jeder Aufgabe an die Lehrkraft.
+- Bei falschen Eingaben erkennt die App typische Fehler (RAD statt DEG, Radius/Durchmesser, ⅓ vergessen, Kathete addiert, stumpf/spitz, knapp daneben) und gibt einen gezielten Hinweis. Eigene Fehlerwerte stehen bei der Teilaufgabe unter `fehler`.
 - Wer zweimal bei demselben Satz scheitert, bekommt eine Wiederholungskarte.
 - Beim ersten Anmelden wird der Name mit dem Gerät (genauer: dem Browser) verbunden. Nur dieses Gerät kann danach unter dem Namen anmelden und Ergebnisse eintragen. Muss jemand das Gerät wechseln, löst die Lehrkraft die Bindung im Adminbereich (Name anklicken → „Gerätebindung lösen“).
 - Mit „Abmelden“ wird das Gerät für die nächste Person geleert. Wer sich wieder mit demselben Namen anmeldet, sieht seine schon gelösten Aufgaben.
-- Der Bereich für Lehrkräfte (`admin.html`) zeigt alle Ergebnisse, bietet einen CSV-Export und einen Neustart für eine neue Klasse.
+- Der Bereich für Lehrkräfte (`admin.html`) zeigt alle Ergebnisse, bietet einen CSV-Export und einen Neustart für eine neue Klasse. Die Schüler-App verlinkt ihn nicht mehr; am besten die Adresse `…/admin.html` als Lesezeichen speichern.
 
 ## Einrichtung (einmalig, etwa 10 Minuten)
 
