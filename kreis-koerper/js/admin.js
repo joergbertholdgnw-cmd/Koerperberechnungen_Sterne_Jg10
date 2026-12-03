@@ -44,7 +44,7 @@
     }
   }
 
-  // Pro Person und Aufgabe zählt das beste Ergebnis
+  // Pro Person und Aufgabe: das Ergebnis des ersten Durchgangs (aussagekräftig, weil ohne bekannte Kontrollwerte) und das beste
   function auswerten() {
     const personen = new Map();
     for (const e of daten) {
@@ -57,7 +57,11 @@
       if (String(e.zeit) > p.letzte) p.letzte = String(e.zeit);
       const prozent = Math.round((100 * e.punkte) / e.max);
       const alt = p.aufgaben[e.aufgabe];
-      p.aufgaben[e.aufgabe] = { prozent: Math.max(prozent, alt?.prozent ?? -1), versuche: (alt?.versuche || 0) + 1 };
+      const frueher = !alt || (Number(e.durchgang) || 1) < alt.ersterDurchgang || ((Number(e.durchgang) || 1) === alt.ersterDurchgang && String(e.zeit) < alt.ersteZeit);
+      p.aufgaben[e.aufgabe] = {
+        erst: frueher ? prozent : alt.erst, ersterDurchgang: frueher ? Number(e.durchgang) || 1 : alt.ersterDurchgang, ersteZeit: frueher ? String(e.zeit) : alt.ersteZeit,
+        bestes: Math.max(prozent, alt?.bestes ?? -1), versuche: (alt?.versuche || 0) + 1
+      };
     }
     return [...personen.values()].sort((a, b) => a.name.localeCompare(b.name, "de"));
   }
@@ -90,13 +94,13 @@
 
     if (!personen.length) html += '<section class="karte"><p>Noch keine Ergebnisse eingegangen.</p></section>';
     else {
-      html += `<section class="karte"><h2>Übersicht (bestes Ergebnis je Aufgabe in %)</h2><p class="klein">Klick auf einen Namen zeigt alle Einzelheiten und erlaubt, die Gerätebindung zu lösen. 🔒 = Name ist an ein Gerät gebunden. ⚠ = Ergebnisse stammen von mehreren Geräten.</p>
+      html += `<section class="karte"><h2>Übersicht (Ergebnis je Aufgabe in %)</h2><p class="klein">Die Zahl ist das Ergebnis des ersten Durchgangs. „40 → 100“ heißt: später wiederholt, bestes Ergebnis 100 %. Bei Wiederholungen kennen die Lernenden oft schon die Kontrollwerte. Klick auf einen Namen zeigt alle Einzelheiten und erlaubt, die Gerätebindung zu lösen. 🔒 = Name ist an ein Gerät gebunden. ⚠ = Ergebnisse stammen von mehreren Geräten.</p>
         <div class="tabelle-huelle"><table><thead><tr><th>Name</th>${AUFGABEN.map((a) => `<th title="${esc(a.titel)}">${a.id}${a.pflicht ? '<br><span class="etikett-pflicht">P</span>' : ""}</th>`).join("")}<th>Erledigt</th><th>Wiederholen</th></tr></thead><tbody>`;
       personen.forEach((p, i) => {
         html += `<tr class="klickbar" data-person="${i}"><td>${esc(p.name)} ${bindungen[schluessel(p.name)] ? '<span title="an ein Gerät gebunden">🔒</span>' : ""} ${p.geraete.size > 1 ? `<span title="${p.geraete.size} Geräte">⚠</span>` : ""}</td>`;
         for (const a of AUFGABEN) {
           const e = p.aufgaben[a.id];
-          html += e ? `<td class="zelle ${klasse(e.prozent)}" title="${e.versuche} Durchgang/Durchgänge">${e.prozent}</td>` : '<td class="zelle"></td>';
+          html += e ? `<td class="zelle ${klasse(e.erst)}" title="${e.versuche} Durchgang/Durchgänge">${e.erst}${e.bestes > e.erst ? ` → ${e.bestes}` : ""}</td>` : '<td class="zelle"></td>';
         }
         html += `<td>${Object.keys(p.aufgaben).length}/${ANZAHL}</td><td>${[...p.wiederholen].map((s) => esc(WIEDERHOLUNG[s]?.name || s)).join(", ")}</td></tr>`;
       });

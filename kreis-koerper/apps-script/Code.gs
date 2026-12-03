@@ -91,7 +91,11 @@ function speichern(e, geraet) {
       eingaben: (Array.isArray(t.eingaben) ? t.eingaben : []).slice(0, 3).map(function (x) { return String(x).slice(0, 30); }),
       freitext: String(t.freitext == null ? "" : t.freitext).slice(0, 600) };
   });
-  const punkte = ganz(e.punkte, 0, 40), max = ganz(e.max, 1, 40);
+  // Punkte nicht vom Gerät übernehmen, sondern aus den Teilaufgaben neu berechnen: 2 im ersten Versuch, 1 im zweiten
+  const max = teile.length ? teile.length * 2 : ganz(e.max, 1, 40);
+  const punkte = teile.length
+    ? teile.reduce(function (n, t) { return n + (t.richtig ? (t.versuche === 1 ? 2 : 1) : 0); }, 0)
+    : Math.min(ganz(e.punkte, 0, 40), max);
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
