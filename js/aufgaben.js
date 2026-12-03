@@ -6,6 +6,7 @@
  * satz: Welches Wissen die Teilaufgabe hauptsächlich prüft. Daraus entstehen
  * die Wiederholungshinweise (siehe WIEDERHOLUNG unten).
  * wert: exakter Sollwert (aus den Angaben berechnet, nicht gerundet).
+ * fehler (optional): typische Fehlerwerte mit gezielter Rückmeldung.
  * weg: Rechenweg für die Lehrkraft. Er wird in der App nicht angezeigt.
  */
 (function () {
@@ -36,6 +37,10 @@
   const t18_g = grad(Math.acos((4 ** 2 + 5 ** 2 - 6 ** 2) / (2 * 4 * 5)));
   const t18_A = 0.5 * 4 * 5 * sin(t18_g);
 
+  // Wiederkehrende Rückmeldungen zu typischen Fehlerwerten (siehe fehler: […] in den Teilaufgaben)
+  const KATHETE = "Du hast die Quadrate addiert. Gesucht ist aber eine Kathete: Ziehe das kleinere Quadrat vom größeren ab.";
+  const RAD = "Dein Taschenrechner steht vermutlich auf RAD. Stelle ihn auf DEG (Grad) um.";
+
   const AUFGABEN = [
     // ───────────── ★ Basis ─────────────
     {
@@ -43,7 +48,7 @@
       einleitung: "Eine Eiswaffel hat die Form eines Kegels. Die Öffnung hat einen Durchmesser von 5 cm, die Mantellinie (vom Rand bis zur Spitze) ist 12 cm lang.",
       skizze: "eistuete",
       teile: [
-        { id: "a", niveau: 1, satz: "pythagoras", einheit: "cm",
+        { id: "a", niveau: 1, satz: "pythagoras", fehler: [{ wert: wurzel(12 ** 2 + 2.5 ** 2), text: KATHETE }, { wert: wurzel(12 ** 2 - 5 ** 2), text: "Hast du den Durchmesser statt des Radius genommen?" }], einheit: "cm",
           text: "Wie tief ist die Waffel? Berechne die Höhe h des Kegels.",
           wert: wurzel(12 ** 2 - 2.5 ** 2),
           hilfen: ["Zeichne einen Schnitt durch die Spitze und die Mitte der Öffnung. Wo entsteht ein rechtwinkliges Dreieck?", "Die Seiten des Dreiecks sind der Radius, die Höhe und die Mantellinie. Welche davon ist die Hypotenuse?"],
@@ -107,7 +112,7 @@
           wert: wurzel(6 ** 2 + 11.5 ** 2),
           hilfen: ["Schneide die Dose längs durch die Mitte auf. Welche Form hat die Schnittfläche?", "Der Strohhalm ist die Diagonale eines Rechtecks mit den Seiten Durchmesser und Höhe."],
           weg: "√(6² + 11,5²) = √168,25 ≈ 12,97 cm" },
-        { id: "d", niveau: 1, satz: "pythagoras", einheit: "cm",
+        { id: "d", niveau: 1, satz: "kombinieren", einheit: "cm",
           text: "Ein 18 cm langer Strohhalm wird schräg bis zum gegenüberliegenden Bodenrand in die Dose gesteckt und liegt am oberen Rand an. Wie weit ragt er heraus?",
           wert: 18 - wurzel(6 ** 2 + 11.5 ** 2),
           hilfen: ["Der Teil in der Dose ist genau so lang wie in Teilaufgabe c.", "Ziehe die Länge in der Dose von der Gesamtlänge ab."],
@@ -156,7 +161,7 @@
           wert: 9,
           hilfen: ["Zeichne einen Schnitt durch die Mitte: Kreis (Ball) und eine waagerechte Strecke (Eimerrand). Verbinde den Ballmittelpunkt mit einem Berührpunkt am Rand.", "Die Verbindung Mittelpunkt–Berührpunkt ist der Ballradius. Der Eimerradius ist eine Kathete."],
           weg: "√(15² − 12²) = √81 = 9 cm" },
-        { id: "c", niveau: 1, satz: "pythagoras", einheit: "cm",
+        { id: "c", niveau: 1, satz: "kombinieren", einheit: "cm",
           text: "Wie weit ragt der Ball über den Eimerrand hinaus (höchster Punkt des Balls über der Randebene)?",
           wert: 24,
           hilfen: ["Vom Mittelpunkt bis zum höchsten Punkt ist es genau ein Radius.", "Addiere den Radius zum Ergebnis aus b."],
@@ -178,7 +183,7 @@
       einleitung: "Ein 250 m langer Fußgängertunnel hat einen halbkreisförmigen Querschnitt. Am Boden ist er 10 m breit. Eine Messstelle M liegt auf dem Boden 3,6 m von der linken Tunnelwand entfernt.",
       skizze: "tunnel",
       teile: [
-        { id: "a", niveau: 1, satz: "hoehensatz", einheit: "m",
+        { id: "a", niveau: 1, satz: "hoehensatz", fehler: [{ wert: wurzel(10 * 3.6), text: "Das ist die Seillänge (Kathetensatz). Für die Höhe brauchst du die beiden Bodenabschnitte 3,6 m und 6,4 m." }], einheit: "m",
           text: "Wie hoch ist der Tunnel senkrecht über der Messstelle M?",
           wert: wurzel(3.6 * 6.4),
           hilfen: ["Verbinde den Deckenpunkt D über M mit den beiden unteren Ecken. Nach dem Satz des Thales ist das Dreieck rechtwinklig.", "Die gesuchte Höhe ist die Höhe dieses Dreiecks. Sie teilt den Boden in 3,6 m und 6,4 m. Welcher Satz verbindet diese drei Größen?"],
@@ -207,12 +212,12 @@
       einleitung: "Ein Zirkuszelt besteht aus einem zylinderförmigen Unterteil (Radius 10 m, Wandhöhe 4 m) und einem kegelförmigen Dach. Die Dachplane ist vom Rand bis zur Spitze 12 m lang.",
       skizze: "zirkus",
       teile: [
-        { id: "a", niveau: 1, satz: "pythagoras", einheit: "m",
+        { id: "a", niveau: 1, satz: "pythagoras", fehler: [{ wert: wurzel(12 ** 2 + 10 ** 2), text: KATHETE }], einheit: "m",
           text: "Berechne die Höhe des Kegeldachs.",
           wert: t7_hk,
           hilfen: ["Schneide das Dach senkrecht durch die Spitze: Es entsteht ein rechtwinkliges Dreieck.", "Die 12 m lange Dachplane ist die Hypotenuse."],
           weg: "h = √(12² − 10²) = √44 ≈ 6,63 m" },
-        { id: "b", niveau: 1, satz: "pythagoras", einheit: "m",
+        { id: "b", niveau: 1, satz: "kombinieren", einheit: "m",
           text: "Wie hoch ist das Zelt insgesamt (Boden bis Spitze)?",
           wert: 4 + t7_hk,
           hilfen: ["Das Zelt besteht aus zwei Teilen übereinander.", "Wandhöhe + Dachhöhe."],
@@ -249,7 +254,7 @@
           wert: 45,
           hilfen: ["Zwischen zwei benachbarten Gondeln liegt ein 24stel des Vollwinkels.", "Zwischen Gondel 1 und 4 liegen drei Abstände."],
           weg: "3 · 360° : 24 = 45°" },
-        { id: "d", niveau: 2, satz: "kosinussatz", einheit: "m",
+        { id: "d", niveau: 2, satz: "kosinussatz", fehler: [{ wert: wurzel(30 ** 2 + 30 ** 2 - 2 * 30 * 30 * Math.cos(45)), text: RAD }], einheit: "m",
           text: "Ein Techniker will eine gerade Stahlstrebe von Gondel 1 zu Gondel 4 einbauen. Wie lang muss sie sein?",
           wert: wurzel(30 ** 2 + 30 ** 2 - 2 * 30 * 30 * cos(45)),
           hilfen: ["Betrachte das Dreieck aus Mittelpunkt, Gondel 1 und Gondel 4. Zwei Seiten und der eingeschlossene Winkel sind bekannt.", "Wenn zwei Seiten und der eingeschlossene Winkel gegeben sind, hilft der Kosinussatz: c² = a² + b² − 2ab · cos γ."],
@@ -345,7 +350,7 @@
           wert: PI * 200,
           hilfen: ["A = π · r²", "r² kennst du schon aus a."],
           weg: "A = π · 200 ≈ 628,32 cm²" },
-        { id: "d", niveau: 2, satz: "hoehensatz", einheit: "cm",
+        { id: "d", niveau: 2, satz: "hoehensatz", fehler: [{ wert: wurzel(26 * 4), text: "Das ist der Radius der Öffnung. Gesucht ist der Durchmesser." }], einheit: "cm",
           text: "Welchen Durchmesser hat die runde Öffnung oben (in 26 cm Höhe)?",
           wert: 2 * wurzel(26 * 4),
           hilfen: ["Gehe vor wie in a. Die Öffnung teilt den Durchmesser in zwei Abschnitte.", "Die Abschnitte sind 26 cm und 4 cm. Achtung: Gesucht ist der Durchmesser."],
@@ -362,7 +367,7 @@
       einleitung: "Moderne Teebeutel haben oft die Form eines regelmäßigen Tetraeders: eine dreieckige Pyramide, deren vier Flächen gleichseitige Dreiecke sind. Jede Kante ist 6 cm lang.",
       skizze: "tetraeder",
       teile: [
-        { id: "a", niveau: 1, satz: "pythagoras", einheit: "cm",
+        { id: "a", niveau: 1, satz: "pythagoras", fehler: [{ wert: wurzel(6 ** 2 + 3 ** 2), text: KATHETE }], einheit: "cm",
           text: "Berechne die Höhe eines der gleichseitigen Dreiecke.",
           wert: t12_hd,
           hilfen: ["Die Höhe halbiert die Grundseite des Dreiecks.", "h² + 3² = 6²"],
@@ -391,12 +396,12 @@
       einleitung: "Die Höhe eines alten Fabrikschornsteins soll ohne Klettern bestimmt werden. Von Punkt A aus sieht man die Schornsteinspitze unter einem Höhenwinkel von 32°. Man geht 40 m geradeaus auf den Schornstein zu bis Punkt B und misst dort 48°. Der Schornstein ist ein Hohlzylinder: außen 4 m, innen 3 m Durchmesser. (Die Augenhöhe wird vernachlässigt.)",
       skizze: "schornstein",
       teile: [
-        { id: "a", niveau: 1, satz: "sinussatz", einheit: "°",
+        { id: "a", niveau: 1, satz: "winkelsumme", einheit: "°",
           text: "Betrachte das Dreieck aus A, B und der Spitze S. Wie groß ist der Winkel bei S?",
           wert: 16,
           hilfen: ["Bestimme zuerst den Innenwinkel bei B im Dreieck ABS (Nebenwinkel von 48°).", "Winkelsumme im Dreieck: 180°."],
           weg: "∠ABS = 180° − 48° = 132°; ∠ASB = 180° − 32° − 132° = 16°" },
-        { id: "b", niveau: 3, satz: "sinussatz", einheit: "m",
+        { id: "b", niveau: 3, satz: "sinussatz", fehler: [{ wert: (40 * Math.sin(32)) / Math.sin(16), text: RAD }, { wert: (40 * sin(48)) / sin(16), text: "Achte auf die Paare im Sinussatz: Zur Seite BS gehört der gegenüberliegende Winkel bei A." }], einheit: "m",
           text: "Wie weit ist die Spitze S von Punkt B entfernt?",
           wert: t13_d,
           hilfen: ["Im Dreieck ABS kennst du eine Seite und alle Winkel. Das ist ein Fall für den Sinussatz.", "BS : sin(32°) = AB : sin(16°)"],
@@ -423,12 +428,12 @@
       einleitung: "In der Straßenmeisterei liegt ein kegelförmiger Haufen Streusalz. Die Böschung ist überall 35° gegen den Boden geneigt. Lea steht 15 m vom unteren Rand R des Haufens entfernt. Ihr Standpunkt L, der Rand R und die Mitte des Haufens liegen auf einer Geraden. Von L aus sieht sie die Spitze T unter einem Höhenwinkel von 20°.",
       skizze: "streusalz",
       teile: [
-        { id: "a", niveau: 2, satz: "sinussatz", einheit: "°",
+        { id: "a", niveau: 2, satz: "winkelsumme", einheit: "°",
           text: "Betrachte das Dreieck aus Leas Standpunkt L, dem Fußpunkt R der Böschung und der Spitze T. Wie groß ist der Winkel bei T?",
           wert: 15,
           hilfen: ["Der Winkel bei R im Dreieck LRT ist der Nebenwinkel des Böschungswinkels.", "∠R = 180° − 35°; dann Winkelsumme."],
           weg: "∠LRT = 145°; ∠LTR = 180° − 20° − 145° = 15°" },
-        { id: "b", niveau: 3, satz: "sinussatz", einheit: "m",
+        { id: "b", niveau: 3, satz: "sinussatz", fehler: [{ wert: (15 * Math.sin(20)) / Math.sin(15), text: RAD }], einheit: "m",
           text: "Wie lang ist die Mantellinie s des Kegels (Strecke RT)?",
           wert: t14_s,
           hilfen: ["Eine Seite (LR = 15 m) und alle Winkel sind bekannt.", "Sinussatz: RT : sin(20°) = LR : sin(15°)"],
@@ -460,7 +465,7 @@
       einleitung: "Die Erde ist näherungsweise eine Kugel mit dem Radius R = 6371 km. Von einem erhöhten Punkt aus reicht der Blick bis zum Horizont: Die Sichtlinie berührt die Erdoberfläche dort, sie steht also senkrecht auf dem Erdradius.",
       skizze: "horizont",
       teile: [
-        { id: "a", niveau: 2, satz: "pythagoras", einheit: "km",
+        { id: "a", niveau: 2, satz: "pythagoras", fehler: [{ wert: wurzel(6431 ** 2 - 6371 ** 2), text: "Achte auf die Einheiten: 60 m sind 0,06 km." }], einheit: "km",
           text: "Ein Leuchtturmwärter schaut aus 60 m Höhe aufs Meer. Wie weit kann er bis zum Horizont sehen?",
           wert: wurzel((6371 + 0.06) ** 2 - 6371 ** 2),
           hilfen: ["Rechtwinkliges Dreieck: Erdmittelpunkt, Horizontpunkt, Auge. Der rechte Winkel liegt am Horizontpunkt.", "Hypotenuse = R + Höhe. Achtung: 60 m = 0,06 km."],
@@ -497,7 +502,7 @@
           wert: 6.5,
           hilfen: ["Die Kreiselachse ist die Hypotenuse des Längsschnitt-Dreiecks.", "Die beiden Mantellinien sind die Katheten."],
           weg: "c = √(2,5² + 6²) = √42,25 = 6,5 cm" },
-        { id: "b", niveau: 2, satz: "kathetensatz", einheit: "cm",
+        { id: "b", niveau: 2, satz: "kathetensatz", fehler: [{ wert: 6 ** 2 / 6.5, text: "Das ist die Höhe des unteren Kegels. Welcher Hypotenusenabschnitt liegt an s₁ an?" }], einheit: "cm",
           text: "Wie hoch ist der obere (kleine) Kegel?",
           wert: t16_p,
           hilfen: ["Die Höhe des oberen Kegels ist der Hypotenusenabschnitt, der an s₁ anliegt.", "Kathetensatz: s₁² = c · p"],
@@ -534,12 +539,12 @@
           wert: (PI * 5 ** 2 * 12) / 3,
           hilfen: ["V = ⅓ · π · r² · h", "Radius 5 cm, Höhe 12 cm"],
           weg: "V = ⅓ · π · 25 · 12 ≈ 314,16 cm³" },
-        { id: "c", niveau: 3, satz: "trigonometrie", einheit: "cm",
+        { id: "c", niveau: 3, satz: "trigonometrie", fehler: [{ wert: (2 * 12) / 5, text: "Prüfe die Ähnlichkeit: Der Kugelradius steht senkrecht auf der Glaswand. Im großen Dreieck gehört dazu die Mantellinie, nicht die Höhe." }], einheit: "cm",
           text: "Wie weit ist der Mittelpunkt der Eiskugel von der Glasspitze entfernt?",
           wert: (2 * 13) / 5,
           hilfen: ["Zeichne im Längsschnitt den Radius vom Kugelmittelpunkt M zum Berührpunkt an der Wand: Er steht senkrecht auf der Wand. So entsteht ein kleines rechtwinkliges Dreieck mit der Spitze.", "Das kleine Dreieck (Kugelradius, Abstand Spitze–M) ist ähnlich zum großen (Glasradius 5, Mantellinie 13). Also: Abstand : 2 = 13 : 5."],
           weg: "Ähnlichkeit: d : 2 = 13 : 5 → d = 5,2 cm (oder sin α = 5/13 = 2/d)" },
-        { id: "d", niveau: 2, satz: "pythagoras", einheit: "cm",
+        { id: "d", niveau: 2, satz: "kombinieren", einheit: "cm",
           text: "Wie weit liegt der oberste Punkt der Eiskugel unter dem Glasrand?",
           wert: 12 - (2 * 13) / 5 - 2,
           hilfen: ["Der oberste Punkt liegt einen Kugelradius über dem Mittelpunkt.", "Glastiefe − (Abstand aus c + Kugelradius)"],
@@ -576,7 +581,7 @@
           wert: (t18_A * 2.5) / 3,
           hilfen: ["V = ⅓ · G · h", "Die Höhe ist die Länge der Mittelstange."],
           weg: "V = ⅓ · 9,92 · 2,5 ≈ 8,27 m³" },
-        { id: "e", niveau: 1, satz: "pyramide", einheit: "m³",
+        { id: "e", niveau: 1, satz: "kombinieren", einheit: "m³",
           text: "Drei Personen schlafen im Zelt. Wie viel Luftvolumen hat jede Person?",
           wert: (t18_A * 2.5) / 9,
           hilfen: ["Teile das Volumen gerecht auf.", "Ergebnis aus d geteilt durch 3."],
@@ -624,6 +629,10 @@
       tipps: ["Markiere den Winkel und benenne von ihm aus Gegenkathete und Ankathete.", "Für die Dreiecksfläche aus zwei Seiten und Winkel: A = ½ · a · b · sin γ.", "Taschenrechner auf DEG (Grad) stellen!"],
       buch: "Wiederhole Sinus, Kosinus und Tangens am rechtwinkligen Dreieck (Kl. 9)."
     },
+    winkelsumme: { name: "Winkelsumme im Dreieck", istSatz: false,
+      merke: "In jedem Dreieck ist die Summe der Innenwinkel 180°. Nebenwinkel ergänzen sich zu 180°.", tipps: [], buch: "" },
+    kombinieren: { name: "Ergebnisse kombinieren", istSatz: false,
+      merke: "Zwischenergebnisse addieren, subtrahieren oder teilen.", tipps: [], buch: "" },
     kreis: { name: "Kreis", istSatz: false,
       merke: "u = 2πr = πd · A = πr² · Bogen b = 2πr · α : 360° · Ausschnitt A = πr² · α : 360°", tipps: [], buch: "" },
     zylinder: { name: "Zylinder", istSatz: false,

@@ -10,7 +10,8 @@
   const zufall = (liste) => liste[Math.floor(Math.random() * liste.length)];
 
   const LOB = ["Stark gerechnet!", "Richtig, weiter so!", "Genau!", "Sauber gelöst!", "Treffer!", "Das sitzt!"];
-  const NOCHMAL = ["Noch nicht ganz. Prüfe deinen Ansatz und deine Einheiten.", "Fast? Kontrolliere, ob du Radius und Durchmesser verwechselt hast.", "Noch nicht richtig. Ein Blick in die Hilfe kann sich lohnen.", "Hast du ungerundet weitergerechnet? Versuch es noch einmal."];
+  // Ohne gezielten Hinweis (siehe diagnose in pruefen.js) ein neutraler Text, der keine falsche Fährte legt
+  const NOCHMAL = "Noch nicht richtig. Prüfe deinen Ansatz, deine Rechnung und die Einheiten.";
 
   // ───────────── Zustand ─────────────
   let stand = Speicher.lies(STAND, null);
@@ -77,7 +78,8 @@
         </ul>
         <form id="nameForm" class="formular" autocomplete="off">
           <label>Vorname <input id="vorname" required maxlength="30" placeholder="z. B. Lena"></label>
-          <label>Erster Buchstabe deines Nachnamens <input id="kuerzel" required maxlength="2" placeholder="z. B. M" class="kurz"></label>
+          <label>Anfangsbuchstabe deines Nachnamens <input id="kuerzel" required maxlength="2" placeholder="z. B. M" class="kurz"></label>
+          <p class="klein">Heißt in deiner Klasse noch jemand so wie du (gleicher Vorname, gleicher Anfangsbuchstabe)? Dann gib die ersten <b>zwei</b> Buchstaben deines Nachnamens ein, z. B. „Mü“.</p>
           <p class="klein">Deine Ergebnisse werden unter diesem Namen für deine Lehrkraft gespeichert. Bitte trage dich jedes Mal genau gleich ein. Dein Name wird beim ersten Mal mit diesem Gerät verbunden; arbeite deshalb immer am selben Gerät und im selben Browser.</p>
           <p class="fehler" id="anmeldeFehler" role="alert"></p>
           <button class="knopf haupt" type="submit">Los geht's</button>
@@ -86,7 +88,8 @@
     document.getElementById("nameForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const v = document.getElementById("vorname").value.trim().replace(/\s+/g, " ");
-      const k = document.getElementById("kuerzel").value.trim().replace(/\.$/, "").toUpperCase();
+      const kRoh = document.getElementById("kuerzel").value.trim().replace(/\.$/, "");
+      const k = kRoh.charAt(0).toUpperCase() + kRoh.slice(1).toLowerCase();
       if (!v || !k) return;
       const name = `${v.charAt(0).toUpperCase() + v.slice(1)} ${k}.`;
       if (stand && stand.name === name) { zeigeUebersicht(); return; }
@@ -107,7 +110,7 @@
     let liste;
     try {
       const a = await Speicher.anmelden(name);
-      if (a.gebunden) { fehlerFeld.textContent = a.fehler; return false; }
+      if (a.gebunden) { fehlerFeld.textContent = a.fehler + " Falls jemand in deiner Klasse genauso heißt wie du: Nimm zwei Buchstaben deines Nachnamens."; return false; }
       liste = a.ergebnisse || [];
     } catch {
       // Ohne Verbindung trotzdem rechnen lassen; beim Senden prüft das Skript Name und Gerät
@@ -240,8 +243,8 @@
     const ts = teilStand(a.id, t.id);
     let rueck = "";
     if (ts.fertig && ts.richtig) rueck = `<p class="rueck gut">✓ Richtig${ts.versuche === 1 ? " im ersten Versuch" : ""}: ${esc(ts.eingaben[ts.eingaben.length - 1])} ${t.einheit}</p>`;
-    else if (ts.fertig) rueck = `<p class="rueck schlecht">✗ Leider nicht richtig.${K.KONTROLLWERT_ZEIGEN ? ` Zum Weiterrechnen: Kontrollwert ≈ ${zahl(t.wert)} ${t.einheit}. Überlege, wo dein Fehler lag.` : ""}</p>`;
-    else if (ts.versuche === 1) rueck = `<p class="rueck mittel">${zufall(NOCHMAL)} Du hast noch einen Versuch.</p>`;
+    else if (ts.fertig) rueck = `<p class="rueck schlecht">✗ Leider nicht richtig.${ts.hinweis ? " " + esc(ts.hinweis) : ""}${K.KONTROLLWERT_ZEIGEN ? ` Zum Weiterrechnen: Kontrollwert ≈ ${zahl(t.wert)} ${t.einheit}. Überlege, wo dein Fehler lag.` : ""}</p>`;
+    else if (ts.versuche === 1) rueck = `<p class="rueck mittel">${esc(ts.hinweis || NOCHMAL)}${!ts.hinweis && ts.hilfen < t.hilfen.length ? " Ein Blick in die Hilfe kann sich lohnen." : ""} Du hast noch einen Versuch.</p>`;
 
     const hilfen = t.hilfen.slice(0, ts.hilfen).map((h, i) => `<p class="hilfe"><b>Hilfe ${i + 1}:</b> ${h}</p>`).join("");
     return `
@@ -272,10 +275,14 @@
       const ts = teilStand(a.id, t.id);
       ts.versuche++;
       ts.eingaben.push(wert);
+      ts.hinweis = "";
       if (istRichtig(wert, t.wert)) {
         ts.richtig = true; ts.fertig = true;
         toast(zufall(LOB));
-      } else if (ts.versuche >= 2) {
+      } else {
+        ts.hinweis = diagnose(wert, t);
+      }
+      if (!ts.richtig && ts.versuche >= 2) {
         ts.fertig = true;
         satzFehler(t.satz);
       }

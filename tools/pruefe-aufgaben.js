@@ -1,7 +1,7 @@
 // Prüft die Aufgabensammlung: Aufbau, Verteilung der Niveaus und eine unabhängige Zweitrechnung.
 // Aufruf: node tools/pruefe-aufgaben.js
 const { AUFGABEN, WIEDERHOLUNG } = require("../js/aufgaben.js");
-const { zahlenAusEingabe } = require("../js/pruefen.js");
+const { zahlenAusEingabe, istRichtig, diagnose } = require("../js/pruefen.js");
 
 let fehler = 0;
 const melde = (text) => { fehler++; console.log("FEHLER: " + text); };
@@ -42,6 +42,12 @@ for (const a of AUFGABEN) {
     if (![1, 2, 3].includes(t.niveau)) melde(`${name}: Niveau fehlt`);
     if (soll && Math.abs(t.wert - soll[i]) > Math.max(1e-3 * Math.abs(soll[i]), 1e-3))
       melde(`${name}: Code ${t.wert} ≠ Zweitrechnung ${soll[i]}`);
+    // Fehlerwerte dürfen nicht als richtig durchgehen und müssen ihren Hinweis auslösen
+    for (const f of t.fehler || []) {
+      if (!Number.isFinite(f.wert) || !f.text) melde(`${name}: Fehlerwert unvollständig`);
+      else if (istRichtig(String(f.wert), t.wert)) melde(`${name}: Fehlerwert ${f.wert} liegt in der Toleranz der Lösung`);
+      else if (diagnose(String(f.wert), t) !== f.text) melde(`${name}: Fehlerwert ${f.wert} löst seinen Hinweis nicht aus`);
+    }
     // Hilfen dürfen das Ergebnis nicht verraten
     const gerundet = [t.wert.toFixed(2).replace(".", ","), t.wert.toFixed(1).replace(".", ",")];
     for (const h of t.hilfen) for (const g of gerundet)
@@ -57,6 +63,19 @@ for (const [ein, soll] of faelle) {
   const z = zahlenAusEingabe(ein);
   if (!z.some((x) => Math.abs(x - soll) < 1e-9)) melde(`Eingabe „${ein}“ wird nicht als ${soll} erkannt (${z})`);
 }
+
+// Allgemeine Fehlermuster
+const teil = (wert, einheit, satz) => ({ wert, einheit, satz: satz || "kreis" });
+const muster = [
+  [teil(45, "°"), String((45 * Math.PI) / 180), /DEG/],
+  [teil(106.26, "°"), "73.74", /stumpf/],
+  [teil(76.82, "cm³", "kegel"), "230.45", /⅓/],
+  [teil(31.42, "m"), "62.83", /Durchmesser/],
+  [teil(78.54, "m²"), "19.63", /Viertel/],
+  [teil(27.65, "km"), "28.5", /nah dran/],
+  [teil(27.65, "km"), "40", /^$/]
+];
+for (const [t, ein, soll] of muster) if (!soll.test(diagnose(ein, t))) melde(`Diagnose für „${ein}“ (Soll ${t.wert}) passt nicht: „${diagnose(ein, t)}“`);
 
 console.log(fehler ? `\n${fehler} Fehler gefunden.` : `Alles in Ordnung: ${AUFGABEN.length} Aufgaben, ${AUFGABEN.reduce((s, a) => s + a.teile.length, 0)} Teilaufgaben.`);
 process.exit(fehler ? 1 : 0);
