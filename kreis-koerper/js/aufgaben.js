@@ -4,13 +4,14 @@
  * Jede Aufgabe gehört zu einer Station; pflicht: true markiert die sechs Pflichtaufgaben.
  * Jede Teilaufgabe hat einen Anforderungsbereich (afb 1–3), angezeigt als ★ / ★★ / ★★★.
  * thema: Welches Wissen die Teilaufgabe hauptsächlich prüft. Daraus entstehen die
- * Wiederholungskarten (siehe WIEDERHOLUNG unten).
+ * Wiederholungskarten (siehe WIEDERHOLUNG unten). In merke trennt „ | “ die Zeilen; „ · “ ist der Malpunkt.
  *
  * typ "zahl" (Standard): wert = exakter Sollwert (aus den Angaben berechnet, nicht gerundet),
  *   abs = feste Toleranz, wenn ±1 % nicht passt (z. B. „runde auf ganze Hundert“).
  * typ "auswahl": schritte = Fragen mit Antwortmöglichkeiten, richtig = Index der richtigen.
  *   freitext = Aufforderung für eine freiwillige eigene Begründung (geht an die Lehrkraft).
  * weg: Rechenweg für die Lehrkraft. Er wird in der App nicht angezeigt.
+ * fehler: typische falsche Werte mit gezieltem Hinweis (siehe diagnose in pruefen.js).
  */
 (function () {
   const PI = Math.PI;
@@ -62,7 +63,8 @@
           text: "Gib die Abweichung in Prozent an, bezogen auf die tatsächlich gefahrene Strecke. Runde auf eine Dezimalstelle.",
           wert: ((71 - 66) / 71) * 100,
           hilfen: ["Der Grundwert ist die tatsächliche Strecke, also die mit 71 cm Durchmesser.", "Der Umfang ist proportional zum Durchmesser. Du kannst deshalb auch direkt die Durchmesser vergleichen."],
-          weg: "(71 − 66) : 71 ≈ 7,0 %" }
+          weg: "(71 − 66) : 71 ≈ 7,0 %",
+          fehler: [{ wert: (5 / 66) * 100, text: "Du hast durch 66 geteilt. Was ist hier der Grundwert, also 100 %? Es geht um die tatsächlich gefahrene Strecke." }] }
       ]
     },
     {
@@ -121,11 +123,12 @@
           schritte: [{ frage: "Günstiger ist …", optionen: ["… die 26-cm-Pizza.", "… die 32-cm-Pizza.", "Beide sind gleich günstig."], richtig: 1 }],
           hilfen: ["Vergleiche die Preise pro 100 cm², nicht die Gesamtpreise.", "Weniger Geld für dieselbe Fläche ist günstiger."],
           weg: "1,31 € < 1,41 €: die große Pizza" },
-        { id: "c1", marke: "c)", afb: 3, thema: "wachstum", einheit: "%",
+        { id: "c1", marke: "c)", afb: 2, thema: "wachstum", einheit: "%",
           text: "Tim meint: „Der Durchmesser ist nur etwa 23 % größer, also bekomme ich auch nur etwa 23 % mehr Pizza.“ Gib an, um wie viel Prozent die Fläche wirklich größer ist. Runde auf eine Dezimalstelle.",
           wert: (t3_A32 / t3_A26 - 1) * 100,
           hilfen: ["Teile die große Fläche durch die kleine.", "Ein Faktor von 1,4 bedeutet 40 % mehr."],
-          weg: "16² : 13² ≈ 1,515 ⇒ etwa 51,5 % mehr" },
+          weg: "16² : 13² ≈ 1,515 ⇒ etwa 51,5 % mehr",
+          fehler: [{ wert: (32 / 26 - 1) * 100, text: "Das ist der Zuwachs beim Durchmesser. Gefragt ist der Zuwachs der Fläche." }] },
         { id: "c2", marke: "c)", afb: 3, thema: "wachstum", typ: "auswahl",
           text: "Beurteile Tims Aussage.",
           schritte: [
@@ -175,7 +178,7 @@
           wert: t5_A,
           hilfen: ["Berechne den großen und den kleinen Kreisausschnitt mit je 110° und ziehe sie voneinander ab.", "A = 110° : 360° · π · (R² − r²)"],
           weg: "A = 110°/360° · π · (50² − 10²) ≈ 2304 cm²" },
-        { id: "c1", marke: "c)", afb: 3, thema: "wachstum", einheit: "%",
+        { id: "c1", marke: "c)", afb: 2, thema: "wachstum", einheit: "%",
           text: "Ein neuer Wischer hat einen 5 cm längeren Arm (also 10 % länger), das Gummi beginnt weiterhin 10 cm vom Drehpunkt. Berechne, um wie viel Prozent die gewischte Fläche größer wird. Runde auf eine Dezimalstelle.",
           wert: (t5_Aneu / t5_A - 1) * 100,
           hilfen: ["Berechne die neue Fläche mit R = 55 cm und vergleiche sie mit b).", "Neue Fläche geteilt durch alte Fläche ergibt den Wachstumsfaktor."],
@@ -233,7 +236,8 @@
           text: "Berechne, wie viele Liter Wasser die volle Tonne fasst. Runde auf eine Dezimalstelle.",
           wert: t7_V / 1000,
           hilfen: ["V = πr² · h. Rechne in cm, dann erhältst du cm³.", "1 Liter = 1 dm³ = 1000 cm³"],
-          weg: "V = π · 30² · 90 ≈ 254 469 cm³ ≈ 254,5 l" },
+          weg: "V = π · 30² · 90 ≈ 254 469 cm³ ≈ 254,5 l",
+          fehler: [{ wert: (PI * 60 ** 2 * 90) / 1000, text: "In V = πr² · h steht der Radius. Der Durchmesser ist 60 cm." }, { wert: t7_V, text: "Das ist das Volumen in cm³. Gefragt sind Liter: 1 l = 1000 cm³." }] },
         { id: "b", afb: 2, thema: "zylinder", einheit: "cm",
           text: "Aus der vollen Tonne werden 10 Gießkannen mit je 10 Litern entnommen. Berechne, wie hoch das Wasser danach noch steht. Runde auf eine Dezimalstelle in cm.",
           wert: 90 - 100000 / (PI * 30 ** 2),
@@ -355,7 +359,8 @@
           text: "Berechne das Volumen der Waffel. Runde auf eine Dezimalstelle.",
           wert: t11_V,
           hilfen: ["Ein Kegel hat ein Drittel des Volumens eines Zylinders mit gleicher Grundfläche und Höhe.", "V = ⅓ · π · r² · h"],
-          weg: "V = ⅓ · π · 2,5² · 12 ≈ 78,5 cm³" },
+          weg: "V = ⅓ · π · 2,5² · 12 ≈ 78,5 cm³",
+          fehler: [{ wert: PI * 2.5 ** 2 * 12, text: "Das ist das Volumen eines Zylinders. Ein Kegel fasst nur ein Drittel davon." }] },
         { id: "b1", marke: "b)", afb: 2, thema: "kegel", einheit: "cm³",
           text: "Die Waffel ist nur bis zur halben Höhe mit Eis gefüllt. Berechne die Eismenge. Runde auf zwei Dezimalstellen.",
           wert: t11_eis,
@@ -379,7 +384,8 @@
           text: "Bestimme, bis zu welcher Höhe die Waffel gefüllt sein muss, damit sie wirklich halb voll ist. Runde auf eine Dezimalstelle.",
           wert: 12 * kubikwurzel(0.5),
           hilfen: ["Bei der Füllhöhe x ist das Volumen (x : 12)³ · V.", "Setze (x : 12)³ = ½ und ziehe die dritte Wurzel."],
-          weg: "x = 12 · ∛0,5 ≈ 9,5 cm" }
+          weg: "x = 12 · ∛0,5 ≈ 9,5 cm",
+          fehler: [{ wert: 6, text: "Prüfe mit b): Bei halber Höhe ist die Waffel nur zu 12,5 % gefüllt, nicht halb voll." }] }
       ]
     },
     {
@@ -401,7 +407,8 @@
           text: "Berechne die Glasfläche der vier Seitenwände. Runde auf ganze m².",
           wert: 4 * 0.5 * 35 * t12_hs,
           hilfen: ["Jede Seitenwand ist ein Dreieck.", "M = 4 · ½ · a · hₛ"],
-          weg: "M = 4 · ½ · 35 · 27,80 ≈ 1946 m²" },
+          weg: "M = 4 · ½ · 35 · 27,80 ≈ 1946 m²",
+          fehler: [{ wert: 4 * 0.5 * 35 * 21.6, text: "Für die Seitenflächen brauchst du die Seitenhöhe hₛ aus b), nicht die Pyramidenhöhe." }] },
         { id: "c", afb: 2, thema: "pyramide", einheit: "m",
           text: "Bestimme die Kantenlänge eines Würfels mit demselben Volumen. Runde auf eine Dezimalstelle.",
           wert: kubikwurzel(t12_V),
@@ -418,12 +425,14 @@
           text: "Berechne das Volumen der Trainingskugel. Runde auf eine Dezimalstelle.",
           wert: t13_V,
           hilfen: ["V = 4⁄3 · π · r³", "Nimm den Radius, nicht den Durchmesser."],
-          weg: "V = 4/3 · π · 5,5³ ≈ 696,9 cm³" },
+          weg: "V = 4/3 · π · 5,5³ ≈ 696,9 cm³",
+          fehler: [{ wert: (4 / 3) * PI * 11 ** 3, text: "In der Formel steht der Radius. Nimm r = 5,5 cm." }] },
         { id: "b", afb: 2, thema: "einheiten", einheit: "kg",
           text: "Berechne die Masse der Trainingskugel. Runde auf zwei Dezimalstellen in kg.",
           wert: (t13_V * 7.2) / 1000,
           hilfen: ["Jeder cm³ wiegt 7,2 g.", "1 kg = 1000 g"],
-          weg: "696,9 · 7,2 g ≈ 5018 g ≈ 5,02 kg" },
+          weg: "696,9 · 7,2 g ≈ 5018 g ≈ 5,02 kg",
+          fehler: [{ wert: t13_V * 7.2, text: "Das ist die Masse in Gramm. Gefragt ist kg: 1 kg = 1000 g." }] },
         { id: "c", afb: 2, thema: "kugel", einheit: "cm",
           text: "Bestimme den Durchmesser, den eine Gusseisenkugel mit genau 4 kg haben muss. Runde auf eine Dezimalstelle in cm.",
           wert: 2 * kubikwurzel((3 * (4000 / 7.2)) / (4 * PI)),
@@ -445,12 +454,14 @@
           text: "Berechne, wie viele Plättchen man ungefähr braucht. Runde auf ganze Hundert.",
           wert: t14_O * 0.9,
           hilfen: ["Nur 90 % der Oberfläche werden beklebt.", "Ein Plättchen bedeckt genau 1 cm²."],
-          weg: "0,9 · 2827,4 ≈ 2545 ⇒ etwa 2500 Plättchen" },
+          weg: "0,9 · 2827,4 ≈ 2545 ⇒ etwa 2500 Plättchen",
+          fehler: [{ wert: 2800, text: "Das ist die ganze Oberfläche. 10 % bleiben als Fugen frei." }] },
         { id: "c1", marke: "c)", afb: 2, thema: "kugel", einheit: "Plättchen", abs: 250,
           text: "Berechne, wie viele Plättchen man ungefähr für eine Discokugel mit doppeltem Durchmesser (60 cm) braucht. Runde auf ganze Hundert.",
           wert: 4 * PI * 30 ** 2 * 0.9,
           hilfen: ["Rechne wie in a) und b), jetzt mit r = 30 cm.", "Ziehe wieder 10 % für die Fugen ab."],
-          weg: "0,9 · 4π · 30² ≈ 10 179 ⇒ etwa 10 200 (≈ 4 · 2500)" },
+          weg: "0,9 · 4π · 30² ≈ 10 179 ⇒ etwa 10 200 (≈ 4 · 2500)",
+          fehler: [{ wert: 5100, text: "Bei doppeltem Durchmesser wächst die Oberfläche nicht auf das Doppelte. Rechne mit r = 30 cm nach." }] },
         { id: "c2", marke: "c)", afb: 3, thema: "wachstum", typ: "auswahl",
           text: "Begründe oder widerlege: „Für eine Discokugel mit doppeltem Durchmesser braucht man doppelt so viele Plättchen.“",
           schritte: [
@@ -476,7 +487,8 @@
           text: "Berechne das Volumen des ganzen Tanks. Runde auf zwei Dezimalstellen.",
           wert: t15_V,
           hilfen: ["Zwei Halbkugeln ergeben zusammen eine ganze Kugel.", "V = 4⁄3 · π · r³, dazu das Zylindervolumen."],
-          weg: "3,167 + 0,905 ≈ 4,07 m³" },
+          weg: "3,167 + 0,905 ≈ 4,07 m³",
+          fehler: [{ wert: t15_Vz + (2 / 3) * PI * 0.6 ** 3, text: "Der Tank hat an jedem Ende eine Halbkugel. Zwei Halbkugeln ergeben eine ganze Kugel." }, { wert: PI * 0.6 ** 2 * 4 + (4 / 3) * PI * 0.6 ** 3, text: "Die Halbkugeln stecken in den 4,0 m Gesamtlänge. Der Zylinder allein ist kürzer." }] },
         { id: "b", afb: 1, thema: "einheiten", einheit: "l",
           text: "Aus Sicherheitsgründen darf der Tank nur zu 85 % gefüllt werden. Berechne, wie viele Liter höchstens eingefüllt werden dürfen. Runde auf ganze Liter.",
           wert: t15_V * 0.85 * 1000,
@@ -487,12 +499,12 @@
           wert: 2 * PI * 0.6 * 2.8 + 4 * PI * 0.6 ** 2,
           hilfen: ["Die Hülle besteht aus dem Zylindermantel und den zwei Halbkugeln. Boden und Deckel gibt es nicht.", "Mantel 2πrh, die beiden Halbkugeln zusammen 4πr²."],
           weg: "2π · 0,6 · 2,8 + 4π · 0,6² ≈ 15,08 m²" },
-        { id: "c2", marke: "c)", afb: 3, thema: "kugel", einheit: "m",
+        { id: "c2", marke: "c)", afb: 2, thema: "kugel", einheit: "m",
           text: "Ein Hersteller bietet einen kugelförmigen Tank mit gleichem Volumen an. Berechne seinen Radius. Runde auf zwei Dezimalstellen.",
           wert: t15_rK,
           hilfen: ["Setze das Volumen aus a) in V = 4⁄3 · π · r³ ein.", "Stelle nach r³ um und ziehe die dritte Wurzel."],
           weg: "r = ∛(3 · 4,07 : 4π) ≈ 0,99 m" },
-        { id: "c3", marke: "c)", afb: 3, thema: "kugel", einheit: "m²",
+        { id: "c3", marke: "c)", afb: 1, thema: "kugel", einheit: "m²",
           text: "Berechne die Oberfläche des Kugeltanks. Runde auf zwei Dezimalstellen.",
           wert: 4 * PI * t15_rK ** 2,
           hilfen: ["O = 4πr²", "Rechne mit dem ungerundeten Radius weiter."],
@@ -526,31 +538,31 @@
     },
     kreisteil: {
       name: "Kreisausschnitt, Bogen und Kreisring", formel: true,
-      merke: "Bogen b = α : 360° · 2πr · Ausschnitt A = α : 360° · πr² · Ring A = π(R² − r²)",
+      merke: "Bogen b = α : 360° · 2πr | Ausschnitt A = α : 360° · πr² | Ring A = π(R² − r²)",
       tipps: ["α : 360° ist der Anteil am ganzen Kreis.", "Beim Kreisring zuerst quadrieren, dann subtrahieren: R² − r² ist nicht (R − r)².", "Mantel eines Kegels: Der Bogen wird zum Umfang der Öffnung."],
       buch: "Wiederhole Kreisausschnitt und Kreisbogen und rechne zwei Aufgaben zur Station 3."
     },
     zylinder: {
       name: "Zylinder", formel: true,
-      merke: "V = πr² · h · M = 2πr · h · O = 2πr² + 2πrh",
+      merke: "V = πr² · h | M = 2πr · h | O = 2πr² + 2πrh",
       tipps: ["1 l = 1 dm³ = 1000 cm³", "Ist nach der Höhe oder dem Radius gefragt, stelle V = πr²h um.", "Oberfläche = zwei Kreise und ein Rechteck als Mantel."],
       buch: "Wiederhole Oberfläche und Volumen des Zylinders (Stationen 4 und 5)."
     },
     kegel: {
       name: "Kegel", formel: true,
-      merke: "V = ⅓πr² · h · M = πr · s · O = πr² + πrs · s² = r² + h²",
+      merke: "V = ⅓πr² · h | M = πr · s | O = πr² + πrs | s² = r² + h²",
       tipps: ["Das Drittel beim Volumen nicht vergessen.", "Mantelfläche braucht s, Volumen braucht h.", "Halbe Höhe eines Kegels: auch der Radius halbiert sich."],
       buch: "Wiederhole Mantel und Volumen des Kegels (Stationen 6 und 7)."
     },
     pyramide: {
       name: "Pyramide", formel: true,
-      merke: "V = ⅓ · G · h · M = Summe der Seitendreiecke · quadratische Grundfläche: M = 2 · a · hₛ",
+      merke: "V = ⅓ · G · h | M = Summe der vier Seitendreiecke | quadratische Grundfläche: M = 2 · a · hₛ",
       tipps: ["Für die Seitenflächen brauchst du die Seitenhöhe hₛ, nicht die Pyramidenhöhe h.", "hₛ² = h² + (a/2)²", "Das Drittel beim Volumen nicht vergessen."],
       buch: "Wiederhole Oberfläche und Volumen der Pyramide (Stationen 6 und 7)."
     },
     kugel: {
       name: "Kugel", formel: true,
-      merke: "V = 4⁄3 · πr³ · O = 4πr²",
+      merke: "V = 4⁄3 · πr³ | O = 4πr²",
       tipps: ["Zuerst den Radius bestimmen.", "Radius aus dem Volumen: r = ∛(3V : 4π)", "Zwei Halbkugeln ergeben eine ganze Kugel."],
       buch: "Wiederhole Volumen und Oberfläche der Kugel (Stationen 8 und 9)."
     },
@@ -568,20 +580,20 @@
     },
     prozent: {
       name: "Prozent und Vergleiche", formel: false,
-      merke: "Prozentsatz = Prozentwert : Grundwert · 100 · 10 % mehr = mal 1,1",
+      merke: "Prozentsatz = Prozentwert : Grundwert · 100 | 10 % mehr = mal 1,1",
       tipps: ["Überlege zuerst, was der Grundwert (100 %) ist.", "Preise vergleicht man pro gleicher Menge, z. B. pro 100 cm².", "Ungerundet weiterrechnen, erst am Ende runden."],
       buch: "Wiederhole die Prozentrechnung (Grundwert, Prozentwert, Prozentsatz)."
     },
     einheiten: {
       name: "Einheiten und Masse", formel: false,
-      merke: "1 m³ = 1000 dm³ = 1000 l · 1 dm³ = 1000 cm³ · Masse = Volumen · Dichte",
+      merke: "1 m³ = 1000 dm³ = 1000 l | 1 dm³ = 1000 cm³ | Masse = Volumen · Dichte",
       tipps: ["Rechne alle Längen in dieselbe Einheit um, bevor du einsetzt.", "1 kg = 1000 g", "Bei Volumen ist der Umrechnungsfaktor 1000, nicht 10."],
       buch: "Wiederhole die Umrechnung von Volumeneinheiten."
     }
   };
 
   const AFB = { 1: "AFB I", 2: "AFB II", 3: "AFB III" };
-  const AFB_TEXT = { 1: "Grundwissen anwenden", 2: "Zusammenhänge herstellen", 3: "Begründen, beurteilen, verallgemeinern" };
+  const AFB_TEXT = { 1: "Grundwissen anwenden", 2: "Zusammenhänge herstellen", 3: "Verallgemeinern und reflektieren" };
   for (const a of AUFGABEN) for (const t of a.teile) { t.typ = t.typ || "zahl"; t.marke = t.marke || t.id + ")"; }
 
   const ziel = typeof window !== "undefined" ? window : globalThis;

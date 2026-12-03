@@ -13,7 +13,8 @@
   const pflichtEtikett = '<span class="etikett-pflicht">Pflicht</span>';
 
   const LOB = ["Stark gerechnet!", "Richtig, weiter so!", "Genau!", "Sauber gelöst!", "Treffer!", "Das sitzt!"];
-  const NOCHMAL = ["Noch nicht ganz. Prüfe deinen Ansatz und deine Einheiten.", "Fast? Kontrolliere, ob du Radius und Durchmesser verwechselt hast.", "Noch nicht richtig. Ein Blick in die Hilfe kann sich lohnen.", "Hast du ungerundet weitergerechnet und wie verlangt gerundet? Versuch es noch einmal."];
+  // Ohne gezielten Hinweis (siehe diagnose in pruefen.js) ein neutraler Text, der keine falsche Fährte legt
+  const NOCHMAL = "Noch nicht richtig. Prüfe deinen Ansatz, deine Rechnung und die Einheiten.";
   const NOCHMAL_AUSWAHL = ["Noch nicht ganz. Lies die Möglichkeiten noch einmal genau.", "Noch nicht richtig. Vergleiche mit deinen Rechenergebnissen.", "Nicht ganz. Ein Blick in die Hilfe kann sich lohnen."];
 
   // ───────────── Zustand ─────────────
@@ -87,7 +88,8 @@
         </ul>
         <form id="nameForm" class="formular" autocomplete="off">
           <label>Vorname <input id="vorname" required maxlength="30" placeholder="z. B. Lena"></label>
-          <label>Erster Buchstabe deines Nachnamens <input id="kuerzel" required maxlength="2" placeholder="z. B. M" class="kurz"></label>
+          <label>Anfangsbuchstabe deines Nachnamens <input id="kuerzel" required maxlength="2" placeholder="z. B. M" class="kurz"></label>
+          <p class="klein">Heißt in deiner Klasse noch jemand so wie du (gleicher Vorname, gleicher Anfangsbuchstabe)? Dann gib die ersten <b>zwei</b> Buchstaben deines Nachnamens ein, z. B. „Mü“.</p>
           <p class="klein">Deine Ergebnisse werden unter diesem Namen für deine Lehrkraft gespeichert. Bitte trage dich jedes Mal genau gleich ein. Dein Name wird beim ersten Mal mit diesem Gerät verbunden; arbeite deshalb immer am selben Gerät und im selben Browser.</p>
           <p class="fehler" id="anmeldeFehler" role="alert"></p>
           <button class="knopf haupt" type="submit">Los geht's</button>
@@ -96,7 +98,8 @@
     document.getElementById("nameForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const v = document.getElementById("vorname").value.trim().replace(/\s+/g, " ");
-      const k = document.getElementById("kuerzel").value.trim().replace(/\.$/, "").toUpperCase();
+      const kRoh = document.getElementById("kuerzel").value.trim().replace(/\.$/, "");
+      const k = kRoh.charAt(0).toUpperCase() + kRoh.slice(1).toLowerCase();
       if (!v || !k) return;
       const name = `${v.charAt(0).toUpperCase() + v.slice(1)} ${k}.`;
       if (stand && stand.name === name) { zeigeUebersicht(); return; }
@@ -117,7 +120,7 @@
     let liste;
     try {
       const a = await Speicher.anmelden(name);
-      if (a.gebunden) { fehlerFeld.textContent = a.fehler; return false; }
+      if (a.gebunden) { fehlerFeld.textContent = a.fehler + " Falls jemand in deiner Klasse genauso heißt wie du: Nimm zwei Buchstaben deines Nachnamens."; return false; }
       liste = a.ergebnisse || [];
     } catch {
       // Ohne Verbindung trotzdem rechnen lassen; beim Senden prüft das Skript Name und Gerät
@@ -256,8 +259,10 @@
     const istZahl = t.typ === "zahl";
     let rueck = "";
     if (ts.fertig && ts.richtig) rueck = `<p class="rueck gut">✓ Richtig${ts.versuche === 1 ? " im ersten Versuch" : ""}${istZahl ? `: ${esc(ts.eingaben[ts.eingaben.length - 1])} ${t.einheit}` : "."}</p>`;
-    else if (ts.fertig) rueck = `<p class="rueck schlecht">✗ Leider nicht richtig.${K.KONTROLLWERT_ZEIGEN ? (istZahl ? ` Zum Weiterrechnen: Kontrollwert ≈ ${zahl(t.wert)} ${t.einheit}. Überlege, wo dein Fehler lag.` : ` Richtig wäre: ${esc(richtigeAuswahl(t))}`) : ""}</p>`;
-    else if (ts.versuche === 1) rueck = `<p class="rueck mittel">${zufall(istZahl ? NOCHMAL : NOCHMAL_AUSWAHL)} Du hast noch einen Versuch.</p>`;
+    else if (ts.fertig) rueck = `<p class="rueck schlecht">✗ Leider nicht richtig.${istZahl && ts.hinweis ? " " + esc(ts.hinweis) : ""}${K.KONTROLLWERT_ZEIGEN ? (istZahl ? ` Zum Weiterrechnen: Kontrollwert ≈ ${zahl(t.wert)} ${t.einheit}. Überlege, wo dein Fehler lag.` : ` Richtig wäre: ${esc(richtigeAuswahl(t))}`) : ""}</p>`;
+    else if (ts.versuche === 1) rueck = istZahl
+      ? `<p class="rueck mittel">${esc(ts.hinweis || NOCHMAL)}${!ts.hinweis && ts.hilfen < t.hilfen.length ? " Ein Blick in die Hilfe kann sich lohnen." : ""} Du hast noch einen Versuch.</p>`
+      : `<p class="rueck mittel">${zufall(NOCHMAL_AUSWAHL)} Du hast noch einen Versuch.</p>`;
 
     const hilfen = t.hilfen.slice(0, ts.hilfen).map((h, i) => `<p class="hilfe"><b>Hilfe ${i + 1}:</b> ${h}</p>`).join("");
     const hilfeKnopf = ts.hilfen < t.hilfen.length ? `<button class="knopf leise hilfe-knopf" type="button">💡 Hilfe ${ts.hilfen + 1}</button>` : "";
@@ -296,6 +301,7 @@
       const ts = teilStand(a.id, t.id);
       ts.versuche++;
       ts.eingaben.push(eingabe);
+      ts.hinweis = !richtig && t.typ === "zahl" ? diagnose(eingabe, t) : "";
       if (richtig) {
         ts.richtig = true; ts.fertig = true;
         toast(zufall(LOB));
@@ -423,14 +429,14 @@
     overlay(`
       ${automatisch ? `<p class="klein">Bei diesem Thema hat es jetzt ${stand.themaFehler[thema]}-mal nicht geklappt. Eine kurze Wiederholung hilft!</p>` : ""}
       <h2>🔁 ${w.name}</h2>
-      <p class="merke">${w.merke.split(" · ").join("<br>")}</p>
+      <p class="merke">${w.merke.split(" | ").join("<br>")}</p>
       ${w.tipps.length ? `<h3>Typische Stolperstellen</h3><ul>${w.tipps.map((t) => `<li>${t}</li>`).join("")}</ul>` : ""}
       ${w.buch ? `<p><b>Auftrag:</b> ${w.buch}</p>` : ""}`);
   }
 
   function zeigeFormeln() {
     overlay(`<h2>📐 Formeln</h2>` +
-      Object.values(WIEDERHOLUNG).filter((w) => w.formel).map((w) => `<h3>${w.name}</h3><p class="merke">${w.merke.split(" · ").join("<br>")}</p>`).join("") +
+      Object.values(WIEDERHOLUNG).filter((w) => w.formel).map((w) => `<h3>${w.name}</h3><p class="merke">${w.merke.split(" | ").join("<br>")}</p>`).join("") +
       `<h3>Weitere Merkkarten</h3><div class="chips">${Object.entries(WIEDERHOLUNG).filter(([, w]) => !w.formel).map(([s, w]) => `<button class="chip" data-karte="${s}">${w.name}</button>`).join("")}</div>`);
     document.querySelectorAll(".overlay [data-karte]").forEach((b) => b.addEventListener("click", () => zeigeKarte(b.dataset.karte)));
   }

@@ -2,7 +2,7 @@
 // vom Lösungsblatt der Lehrkraft als richtig erkannt werden.
 // Aufruf: node tools/pruefe-aufgaben.js
 const { AUFGABEN, WIEDERHOLUNG } = require("../js/aufgaben.js");
-const { zahlenAusEingabe, istRichtig } = require("../js/pruefen.js");
+const { zahlenAusEingabe, istRichtig, diagnose } = require("../js/pruefen.js");
 
 let fehler = 0;
 const melde = (text) => { fehler++; console.log("FEHLER: " + text); };
@@ -45,6 +45,11 @@ for (const a of AUFGABEN) {
       const soll = LOESUNGSBLATT[a.id]?.[t.id];
       if (soll === undefined) melde(`${name}: Wert vom Lösungsblatt fehlt in der Prüfung`);
       else if (!istRichtig(soll, t.wert, t.abs)) melde(`${name}: „${soll}“ wird nicht als richtig erkannt (Sollwert ${t.wert})`);
+      for (const f of t.fehler || []) {
+        if (!Number.isFinite(f.wert) || !f.text) melde(`${name}: Fehlerwert unvollständig`);
+        else if (istRichtig(String(f.wert), t.wert, t.abs)) melde(`${name}: Fehlerwert ${f.wert} gilt als richtig`);
+        else if (diagnose(String(f.wert), t) !== f.text) melde(`${name}: Fehlerwert ${f.wert} bekommt nicht seinen Hinweis`);
+      }
       const falsch = FALSCH[a.id]?.[t.id];
       if (falsch && istRichtig(falsch, t.wert, t.abs)) melde(`${name}: falsche Antwort „${falsch}“ gilt als richtig`);
       // Hilfen dürfen das Ergebnis nicht verraten
@@ -59,6 +64,12 @@ for (const a of AUFGABEN) {
     } else melde(`${name}: unbekannter Typ ${t.typ}`);
   }
 }
+// Merkkarten: „ | “ trennt Zeilen. Auf Formelkarten muss jede Zeile eine vollständige Formel (mit „=“) sein,
+// sonst wurde ein Malpunkt als Zeilentrenner benutzt.
+for (const [s, w] of Object.entries(WIEDERHOLUNG)) {
+  if (w.formel) for (const zeile of w.merke.split(" | ")) if (!zeile.includes("=")) melde(`Merkkarte ${s}: Zeile „${zeile}“ ist keine vollständige Formel`);
+}
+
 if (AUFGABEN.filter((a) => a.pflicht).map((a) => a.id).join() !== "1,3,7,10,13,15") melde("Pflichtaufgaben passen nicht zum Aufgabenblatt");
 
 // Eingabe-Erkennung
