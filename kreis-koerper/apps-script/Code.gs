@@ -99,7 +99,7 @@ function speichern(e, geraet) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    blatt().appendRow([new Date(), sauber(e.name, 40), sauber(e.schuelerId, 12), ganz(e.aufgabe, 1, 15), sauber(e.titel, 60), e.pflicht ? "ja" : "nein",
+    blatt().appendRow([new Date(), sauber(e.name, 40), sauber(e.schuelerId, 12), ganz(e.aufgabe, 1, 30), sauber(e.titel, 60), e.pflicht ? "ja" : "nein",
       ganz(e.durchgang, 1, 99), punkte, max, Math.round(100 * punkte / max), JSON.stringify(teile),
       (Array.isArray(e.wiederholen) ? e.wiederholen : []).slice(0, 10).map(function (s) { return sauber(s, 20); }).join(" ")]);
   } finally {

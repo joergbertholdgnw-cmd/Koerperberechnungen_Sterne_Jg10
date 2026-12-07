@@ -103,8 +103,9 @@ input.kurz { max-width: 90px; }
 .teile { list-style: none; padding: 0; margin: 0; }
 .teil { border-top: 1px solid var(--rand); padding: 14px 0; }
 .teil p { margin: .3em 0; }
-.eingabe { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
-.eingabe input { width: 170px; margin: 0; }
+.eingabe { margin-top: 8px; }
+.eingabe-zeile { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.eingabe-zeile input { width: 170px; margin: 0; }
 .einheit { min-width: 2.2em; color: var(--leise); }
 .hilfe { background: var(--akzent-hell); border-left: 4px solid var(--akzent); border-radius: 6px; padding: 8px 12px; }
 .rueck { border-radius: 8px; padding: 8px 12px; font-weight: 500; }
@@ -118,7 +119,7 @@ input.kurz { max-width: 90px; }
 .overlay { position: fixed; inset: 0; background: rgba(10, 15, 30, .55); display: grid; place-items: center; padding: 16px; z-index: 10; }
 .overlay-box { background: var(--karte); color: var(--text); border-radius: var(--radius); padding: 22px; max-width: 560px; width: 100%; max-height: 90vh; overflow: auto; }
 .merke { background: var(--akzent-hell); border-radius: 10px; padding: 10px 14px; font-weight: 500; }
-.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 99px; font-weight: 600; z-index: 20; transition: opacity .4s, transform .4s; max-width: calc(100% - 32px); text-align: center; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 14px; width: max-content; font-weight: 600; z-index: 20; transition: opacity .4s, transform .4s; max-width: calc(100% - 32px); text-align: center; }
 .toast.weg { opacity: 0; transform: translate(-50%, 10px); }
 .fuss { text-align: center; padding: 20px 16px 30px; font-size: .85rem; }
 .fuss a { color: var(--leise); }
@@ -144,10 +145,27 @@ tr.klickbar:hover td:first-child { text-decoration: underline; }
 @media (prefers-color-scheme: dark) { .etikett-pflicht { color: #0d1220; } }
 .auswahl fieldset { border: 1px solid var(--rand); border-radius: 10px; margin: 10px 0; padding: 8px 12px; }
 .auswahl legend { font-weight: 600; padding: 0 4px; }
-.auswahl .option { display: flex; gap: 10px; align-items: flex-start; padding: 6px 4px; cursor: pointer; border-radius: 8px; }
+.auswahl .option { display: flex; gap: 12px; align-items: flex-start; padding: 10px 8px; min-height: 44px; cursor: pointer; border-radius: 8px; }
 .auswahl .option:hover { background: var(--akzent-hell); }
-.auswahl .option input { width: auto; margin: 4px 0 0; flex: none; }
+.auswahl .option:has(input:checked) { background: var(--akzent-hell); outline: 2px solid var(--akzent); }
+.auswahl .option input { width: 22px; height: 22px; margin: 1px 0 0; flex: none; accent-color: var(--akzent); }
 .freitext { display: block; margin: 8px 0; font-weight: 600; }
 textarea { font: inherit; width: 100%; padding: 10px 12px; border: 1px solid var(--rand); border-radius: 10px; background: var(--bg); color: var(--text); margin-top: 4px; resize: vertical; }
 textarea:focus-visible { outline: 3px solid var(--akzent); outline-offset: 2px; }
 td.freitext-zelle { white-space: normal; min-width: 220px; }
+
+/* Überschlag, Begründung zuerst, Lösungswege, Durchgang */
+.ueberschlag { margin: 0 0 10px; font-size: .95rem; }
+.ueberschlag summary { cursor: pointer; color: var(--akzent); font-weight: 600; padding: 6px 0; }
+.ueberschlag label { display: block; margin: 4px 0; font-weight: 400; }
+.ueberschlag-zeile { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
+.ueberschlag-zeile input { width: 140px; margin: 0; }
+.ueberschlag-rueck { margin-top: 4px; }
+.rundung-hinweis { margin-top: 8px; }
+.eigene-begruendung { background: var(--flaeche); border-radius: 8px; padding: 8px 12px; }
+.loesungswege { margin: 10px 0; }
+.loesungswege summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+.loesungswege ul { list-style: none; padding: 0; margin: 6px 0; }
+.loesungswege li { padding: 6px 0; border-bottom: 1px solid var(--rand); }
+.loesungswege .gut { color: var(--gut); font-weight: 700; } .loesungswege .schlecht { color: var(--schlecht); font-weight: 700; }
+.etikett-durchgang { display: inline-block; font-size: .72rem; font-weight: 700; color: var(--mittel); background: var(--mittel-hell); border-radius: 6px; padding: 1px 7px; vertical-align: middle; }

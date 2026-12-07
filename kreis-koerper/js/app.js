@@ -11,6 +11,8 @@
   const zufall = (liste) => liste[Math.floor(Math.random() * liste.length)];
   const BUCHSTABE = "ABCDE";
   const pflichtEtikett = '<span class="etikett-pflicht">Pflicht</span>';
+  const PFLICHT = AUFGABEN.filter((a) => a.pflicht).length;
+  const ZAHLWORT = { 5: "fünf", 6: "sechs", 7: "sieben", 8: "acht" };
 
   const LOB = ["Stark gerechnet!", "Richtig, weiter so!", "Genau!", "Sauber gelöst!", "Treffer!", "Das sitzt!"];
   // Ohne gezielten Hinweis (siehe diagnose in pruefen.js) ein neutraler Text, der keine falsche Fährte legt
@@ -80,7 +82,7 @@
       <section class="karte start">
         <p class="klein">Abschluss der Reihe · Doppelstunde 4</p>
         <h1>Kreis und Körper im Alltag</h1>
-        <p class="lead">${ANZAHL} Aufgaben zu Kreis, Zylinder, Kegel, Pyramide und Kugel. Bearbeite zuerst die sechs ${pflichtEtikett}-Aufgaben. Danach wählst du weitere, vor allem zu den Stationen, bei denen du in deinem Lerntagebuch „teilweise“ oder „noch nicht“ angekreuzt hast.</p>
+        <p class="lead">${ANZAHL} Aufgaben zu Kreis, Zylinder, Kegel, Pyramide und Kugel. Bearbeite zuerst die ${ZAHLWORT[PFLICHT] || PFLICHT} ${pflichtEtikett}-Aufgaben. Danach wählst du weitere, vor allem zu den Stationen, bei denen du in deinem Lerntagebuch „teilweise“ oder „noch nicht“ angekreuzt hast.</p>
         <ul class="legende">
           <li><b>★</b> AFB I: ${AFB_TEXT[1]}</li>
           <li><b>★★</b> AFB II: ${AFB_TEXT[2]}</li>
@@ -149,17 +151,20 @@
     }
     meilensteinePruefen(true);
     speichern();
-    toast(`Willkommen zurück! ${Object.keys(neueste).length} Aufgabe(n) hast du schon gelöst.`, 3500);
+    toast(`Willkommen zurück! ${Object.keys(neueste).length} Aufgabe(n) hast du schon bearbeitet.`, 3500);
     return true;
   }
 
   function kachel(a) {
     const st = stand.aufgaben[a.id];
     const ausw = st ? auswertung(a) : null;
-    const status = st?.abgeschlossen ? `<span class="status ${ausw.prozent >= 50 ? "fertig" : "begonnen"}">✓ gelöst · ${ausw.prozent} %</span>` : st && Object.keys(st.teile).length ? '<span class="status begonnen">begonnen</span>' : '<span class="status">neu</span>';
+    // „gelöst“ erst ab der Hälfte der Punkte, sonst ehrlich „bearbeitet“
+    const status = st?.abgeschlossen
+      ? (ausw.prozent >= 50 ? `<span class="status fertig">✓ gelöst · ${ausw.prozent} %</span>` : `<span class="status begonnen">bearbeitet · ${ausw.prozent} %</span>`)
+      : st && Object.keys(st.teile).length ? '<span class="status begonnen">begonnen</span>' : '<span class="status">neu</span>';
     const afbs = [...new Set(a.teile.map((t) => t.afb))].sort();
-    return `<button class="aufgabe-kachel ${st?.abgeschlossen ? "ist-fertig" : ""}" data-aufgabe="${a.id}">
-      <span class="nr">Aufgabe ${a.id} · Station ${a.station} ${a.pflicht ? pflichtEtikett : ""}</span><span class="titel">${esc(a.titel)}</span>
+    return `<button class="aufgabe-kachel ${st?.abgeschlossen && ausw.prozent >= 50 ? "ist-fertig" : ""}" data-aufgabe="${a.id}">
+      <span class="nr">Aufgabe ${a.id} · ${a.stationText} ${a.pflicht ? pflichtEtikett : ""}</span><span class="titel">${esc(a.titel)}</span>
       <span class="tags">${a.koerper.join(" · ")} · <span class="sterne klein-sterne">${afbs.map((n) => "★".repeat(n)).join(" ")}</span></span>${status}</button>`;
   }
 
@@ -183,7 +188,7 @@
         <div>
           <h2>${fertig === 0 ? "Willkommen!" : fertig === ANZAHL ? "Alle Aufgaben geschafft!" : "Dein Fortschritt"}</h2>
           <p>${motivation(fertig, pflichtOffen)}</p>
-          ${fertig ? `<p class="klein"><b>Schon gelöst:</b> Aufgabe ${erledigt().map((a) => a.id).sort((x, y) => x - y).join(", ")}</p>` : ""}
+          ${fertig ? `<p class="klein"><b>Schon bearbeitet:</b> Aufgabe ${erledigt().map((a) => a.id).sort((x, y) => x - y).join(", ")}</p>` : ""}
           ${tipp ? `<button class="knopf haupt" data-aufgabe="${tipp.id}">Vorschlag: ${esc(tipp.titel)}${tipp.pflicht ? " (Pflicht)" : ""}</button>` : ""}
         </div>
       </section>`;
@@ -195,7 +200,7 @@
 
     html += `<h2 class="niveau-titel">${pflichtEtikett} Pflichtaufgaben</h2><div class="raster">${AUFGABEN.filter((a) => a.pflicht).map(kachel).join("")}</div>`;
     html += `<h2 class="niveau-titel">Wahlaufgaben</h2><p class="klein">Sortiert nach Stationen. Wähle vor allem Stationen, die du im Lerntagebuch mit „teilweise“ oder „noch nicht“ markiert hast.</p>
-      <div class="raster">${AUFGABEN.filter((a) => !a.pflicht).sort((x, y) => x.station - y.station || x.id - y.id).map(kachel).join("")}</div>`;
+      <div class="raster">${AUFGABEN.filter((a) => !a.pflicht).sort((x, y) => x.stationen[0] - y.stationen[0] || x.id - y.id).map(kachel).join("")}</div>`;
 
     const eintraege = Object.entries(ls);
     if (eintraege.length) {
@@ -216,15 +221,34 @@
 
   function motivation(fertig, pflichtOffen) {
     if (fertig === 0) return "Starte mit der ersten Pflichtaufgabe. Die Sterne zeigen dir bei jeder Teilaufgabe, wie anspruchsvoll sie ist.";
-    if (pflichtOffen) return `Schon ${fertig} geschafft. Noch ${pflichtOffen} Pflichtaufgabe(n), dann darfst du frei wählen.`;
+    if (pflichtOffen) return `Schon ${fertig} bearbeitet. Noch ${pflichtOffen} Pflichtaufgabe(n), dann darfst du frei wählen.`;
     if (fertig < ANZAHL) return "Alle Pflichtaufgaben erledigt! Wähle jetzt Aufgaben zu den Stationen, die dir noch schwerfallen.";
-    return `Du hast alle ${ANZAHL} Aufgaben bearbeitet. Wiederhole gern die, bei denen noch Punkte fehlen.`;
+    return `Du hast alle ${ANZAHL} Aufgaben bearbeitet. Übe die verpassten Teilaufgaben mit neuen Zahlen, bis überall ✓ gelöst steht.`;
   }
+
+  // ───────────── Aufgabe bearbeiten ─────────────
+  // Aufgabe mit dem Zahlensatz des aktuellen Durchgangs
+  const imDurchgang = (a) => aufgabeImDurchgang(a, aufgabenStand(a.id).durchgang || 1);
+
+  // Eigene Ergebnisse der Teilaufgaben (für Aufgaben, die mit eigenen Annahmen weiterrechnen), sonst die Sollwerte
+  function basis(I) {
+    const b = {};
+    for (const t of I.teile) {
+      const ts = stand.aufgaben[I.id]?.teile[t.id];
+      const w = t.wertAus ? t.wertAus(b) : t.wert;
+      b[t.id] = ts && ts.richtig && !ts.uebernommen && Number.isFinite(ts.zahl) ? ts.zahl : w;
+    }
+    return b;
+  }
+  const sollwert = (I, t) => (t.wertAus ? t.wertAus(basis(I)) : t.wert);
+  const wegText = (I, t) => (typeof t.weg === "function" ? t.weg(basis(I)) : t.weg);
 
   function zeigeAufgabe(aid) {
     const a = AUFGABEN.find((x) => x.id === aid);
-    aufgabenStand(aid);
+    const st = aufgabenStand(aid);
     speichern();
+    const I = imDurchgang(a);
+    const durchgang = (st.durchgang || 1) > 1 ? `<span class="etikett-durchgang">${st.durchgang}. Durchgang${I.neueZahlen ? " · neue Zahlen" : ""}</span>` : "";
 
     let html = `
       <header class="kopf">
@@ -232,58 +256,87 @@
         <button class="knopf leise" id="formeln">📐 Formeln</button>
       </header>
       <article class="karte aufgabe">
-        <p class="klein">Station ${a.station} ${a.pflicht ? pflichtEtikett : ""}</p>
-        <h1>${a.id}. ${esc(a.titel)}</h1>
+        <p class="klein">${a.stationText} ${a.pflicht ? pflichtEtikett : ""} ${durchgang}</p>
+        <h1>${a.id}. ${esc(I.titel)}</h1>
         <div class="aufgabe-kopf">
-          <p class="einleitung">${a.einleitung}</p>
-          <figure class="skizze">${SKIZZEN[a.skizze] || ""}<figcaption>Skizze (nicht maßstabsgetreu)</figcaption></figure>
+          <p class="einleitung">${I.einleitung}</p>
+          <figure class="skizze">${SKIZZEN[a.skizze] ? SKIZZEN[a.skizze](I.p) : ""}<figcaption>Skizze (nicht maßstabsgetreu)</figcaption></figure>
         </div>
-        <p class="klein">Rechne mit der π-Taste und runde erst das Endergebnis, so wie es in der Teilaufgabe steht. Gib Zahlen ohne Einheit ein. Pro Teilaufgabe hast du zwei Versuche.</p>
+        <p class="klein">Rechne mit der π-Taste und runde erst das Endergebnis, genau so, wie es in der Teilaufgabe steht. Gib Zahlen ohne Einheit ein. Pro Teilaufgabe hast du zwei Versuche.</p>
         <ol class="teile">`;
-    for (const t of a.teile) html += `<li class="teil" id="teil-${t.id}">${teilHtml(a, t)}</li>`;
+    for (const t of I.teile) html += `<li class="teil" id="teil-${t.id}">${teilHtml(I, t)}</li>`;
     html += `</ol><div id="abschluss"></div></article>`;
     app.innerHTML = html;
     document.getElementById("zurueck").addEventListener("click", zeigeUebersicht);
     document.getElementById("formeln").addEventListener("click", zeigeFormeln);
-    for (const t of a.teile) verdrahteTeil(a, t);
-    abschlussPruefen(a);
+    for (const t of I.teile) verdrahteTeil(I, t);
+    abschlussPruefen(I);
     window.scrollTo(0, 0);
   }
 
   // Auswahl als Text, z. B. „B / B“ für die Lehrkraft
   const auswahlText = (wahl) => wahl.map((i) => BUCHSTABE[i]).join(" / ");
   const richtigeAuswahl = (t) => t.schritte.map((s) => s.optionen[s.richtig]).join(" ");
+  const MIN_BEGRUENDUNG = 20; // Zeichen
 
-  function teilHtml(a, t) {
-    const ts = teilStand(a.id, t.id);
-    const istZahl = t.typ === "zahl";
+  function ueberschlagSatz(ts, soll, einheit) {
+    if (!Number.isFinite(ts.ueberschlag)) return "";
+    const passt = Math.abs(ts.ueberschlag - soll) <= 0.3 * Math.abs(soll);
+    return passt
+      ? `<p class="klein ueberschlag-rueck">🎯 Dein Überschlag (≈ ${zahl(ts.ueberschlag)} ${einheit}) passte gut zum Ergebnis.</p>`
+      : `<p class="klein ueberschlag-rueck">Dein Überschlag (≈ ${zahl(ts.ueberschlag)} ${einheit}) lag weit vom Ergebnis entfernt. Wo hast du dich verschätzt?</p>`;
+  }
+
+  function teilHtml(I, t) {
+    const ts = teilStand(I.id, t.id);
+    const istZahl = t.typ === "zahl" || t.typ === "schaetzung";
+    const soll = istZahl ? sollwert(I, t) : null;
     let rueck = "";
-    if (ts.fertig && ts.richtig) rueck = `<p class="rueck gut">✓ Richtig${ts.versuche === 1 ? " im ersten Versuch" : ""}${istZahl ? `: ${esc(ts.eingaben[ts.eingaben.length - 1])} ${t.einheit}` : "."}</p>`;
-    else if (ts.fertig) rueck = `<p class="rueck schlecht">✗ Leider nicht richtig.${istZahl && ts.hinweis ? " " + esc(ts.hinweis) : ""}${K.KONTROLLWERT_ZEIGEN ? (istZahl ? ` Zum Weiterrechnen: Kontrollwert ≈ ${zahl(t.wert)} ${t.einheit}. Überlege, wo dein Fehler lag.` : ` Richtig wäre: ${esc(richtigeAuswahl(t))}`) : ""}</p>`;
+    if (ts.uebernommen) rueck = `<p class="rueck gut">✓ Schon im letzten Durchgang richtig gelöst.${istZahl ? ` Zum Weiterrechnen mit den neuen Zahlen: ≈ ${zahl(soll)} ${t.einheit}` : ` Richtig ist: ${esc(richtigeAuswahl(t))}`}</p>`;
+    else if (ts.fertig && ts.richtig) rueck = `<p class="rueck gut">✓ ${t.typ === "schaetzung" ? "Realistische Annahme" : "Richtig"}${ts.versuche === 1 && t.typ !== "schaetzung" ? " im ersten Versuch" : ""}${istZahl ? `: ${esc(ts.eingaben[ts.eingaben.length - 1])} ${t.einheit}` : "."}</p>`;
+    else if (ts.fertig && t.typ === "schaetzung") rueck = `<p class="rueck schlecht">✗ Diese Annahme ist unrealistisch. Realistisch sind etwa ${zahl(t.bereich[0])} bis ${zahl(t.bereich[1])} ${t.einheit}. Rechne mit ${zahl(t.wert)} ${t.einheit} weiter.</p>`;
+    else if (ts.fertig) rueck = `<p class="rueck schlecht">✗ Leider nicht richtig.${istZahl && ts.hinweis ? " " + esc(ts.hinweis) : ""}${K.KONTROLLWERT_ZEIGEN ? (istZahl ? ` Zum Weiterrechnen: Kontrollwert ≈ ${zahl(soll)} ${t.einheit}. Überlege, wo dein Fehler lag. Den Rechenweg siehst du, wenn die Aufgabe abgeschlossen ist.` : ` Richtig wäre: ${esc(richtigeAuswahl(t))}`) : ""}</p>`;
+    else if (ts.versuche === 1 && t.typ === "schaetzung") rueck = `<p class="rueck mittel">Das ist unrealistisch. Vergleiche mit der Person in der Skizze. Du hast noch einen Versuch.</p>`;
     else if (ts.versuche === 1) rueck = istZahl
       ? `<p class="rueck mittel">${esc(ts.hinweis || NOCHMAL)}${!ts.hinweis && ts.hilfen < t.hilfen.length ? " Ein Blick in die Hilfe kann sich lohnen." : ""} Du hast noch einen Versuch.</p>`
       : `<p class="rueck mittel">${zufall(NOCHMAL_AUSWAHL)} Du hast noch einen Versuch.</p>`;
+    if (ts.fertig && !ts.uebernommen && t.typ === "zahl") rueck += ueberschlagSatz(ts, soll, t.einheit);
 
     const hilfen = t.hilfen.slice(0, ts.hilfen).map((h, i) => `<p class="hilfe"><b>Hilfe ${i + 1}:</b> ${h}</p>`).join("");
     const hilfeKnopf = ts.hilfen < t.hilfen.length ? `<button class="knopf leise hilfe-knopf" type="button">💡 Hilfe ${ts.hilfen + 1}</button>` : "";
     let form = "";
     if (!ts.fertig && istZahl) form = `
         <form class="eingabe">
-          <input inputmode="decimal" autocomplete="off" aria-label="Ergebnis Teilaufgabe ${t.marke}" placeholder="Ergebnis">
-          <span class="einheit">${t.einheit}</span>
-          <button class="knopf haupt" type="submit">Prüfen</button>
-          ${hilfeKnopf}
+          ${t.typ === "zahl" ? `<details class="ueberschlag"${Number.isFinite(ts.ueberschlag) ? " open" : ""}><summary>🧮 Erst überschlagen? (freiwillig)</summary>
+            <label class="klein">Rechne grob im Kopf, z. B. mit π ≈ 3 und runden Zahlen:
+              <span class="ueberschlag-zeile"><input class="ue-feld" inputmode="decimal" autocomplete="off" aria-label="Überschlag Teilaufgabe ${t.marke}" placeholder="ungefähr" value="${Number.isFinite(ts.ueberschlag) ? esc(zahl(ts.ueberschlag)) : ""}"><span class="einheit">${t.einheit}</span></span></label>
+            <span class="klein">Nach dem Prüfen siehst du, ob dein Überschlag gepasst hat.</span></details>` : ""}
+          <div class="eingabe-zeile">
+            <input class="ergebnis-feld" inputmode="decimal" autocomplete="off" aria-label="${t.typ === "schaetzung" ? "Annahme" : "Ergebnis"} Teilaufgabe ${t.marke}" placeholder="${t.typ === "schaetzung" ? "Deine Annahme" : "Ergebnis"}">
+            <span class="einheit">${t.einheit}</span>
+            <button class="knopf haupt" type="submit">Prüfen</button>
+            ${hilfeKnopf}
+          </div>
+          <p class="rueck mittel rundung-hinweis" role="status" hidden></p>
+        </form>`;
+    else if (!ts.fertig && t.freitext && !ts.freitextFest) form = `
+        <form class="auswahl begruendung">
+          <label class="freitext">${t.freitext} <span class="klein">(Pflicht, geht an deine Lehrkraft)</span>
+            <textarea maxlength="600" rows="3" placeholder="Deine Begründung …">${esc(ts.freitext || "")}</textarea></label>
+          <p class="klein">Schreib zuerst in eigenen Worten, was du denkst. Danach wählst du aus, was am besten passt.</p>
+          <p class="rueck mittel rundung-hinweis" role="status" hidden></p>
+          <div class="knopfreihe"><button class="knopf haupt" type="submit">Weiter zur Auswahl</button>${hilfeKnopf}</div>
         </form>`;
     else if (!ts.fertig) form = `
         <form class="auswahl">
-          ${t.freitext ? `<label class="freitext">${t.freitext} <span class="klein">(freiwillig, geht an deine Lehrkraft)</span>
-            <textarea maxlength="600" rows="3" placeholder="Deine Begründung …">${esc(ts.freitext || "")}</textarea></label>` : ""}
+          ${t.freitext ? `<p class="eigene-begruendung"><b>Deine Begründung:</b> ${esc(ts.freitext)}</p>` : ""}
           ${t.schritte.map((s, si) => `<fieldset><legend>${s.frage}</legend>${s.optionen.map((o, oi) => `
             <label class="option"><input type="radio" name="s${si}" value="${oi}"> <span>${o}</span></label>`).join("")}</fieldset>`).join("")}
           <div class="knopfreihe"><button class="knopf haupt" type="submit">Prüfen</button>${hilfeKnopf}</div>
         </form>`;
     const eigene = ts.fertig && ts.freitext ? `<p class="klein"><b>Deine Begründung:</b> ${esc(ts.freitext)}</p>` : "";
-    const gewaehlt = ts.fertig && !istZahl && ts.eingaben.length ? `<p class="klein"><b>Deine Wahl:</b> ${t.schritte.map((s, si) => esc(s.optionen[BUCHSTABE.indexOf(ts.eingaben[ts.eingaben.length - 1].split(" / ")[si])] || "")).join(" ")}</p>` : "";
+    const letzte = ts.eingaben[ts.eingaben.length - 1] || "";
+    const gewaehlt = ts.fertig && !ts.uebernommen && !istZahl && letzte ? `<p class="klein"><b>Deine Wahl:</b> ${t.schritte.map((s, si) => esc(s.optionen[BUCHSTABE.indexOf(letzte.split(" / ")[si])] || "")).join(" ")}</p>` : "";
     return `
       <div class="teil-kopf"><b>${t.marke}</b> <span class="sterne klein-sterne" title="${AFB[t.afb]}: ${AFB_TEXT[t.afb]}">${sterne(t.afb)}</span> <span class="klein">${AFB[t.afb]}</span></div>
       <p>${t.text}</p>
@@ -293,38 +346,87 @@
       ${rueck}`;
   }
 
-  function verdrahteTeil(a, t) {
+  function verdrahteTeil(I, t) {
     const li = document.getElementById("teil-" + t.id);
     const form = li.querySelector("form");
     if (!form) return;
-    const auswerten = (eingabe, richtig) => {
-      const ts = teilStand(a.id, t.id);
+    const hinweis = form.querySelector(".rundung-hinweis");
+    const zeigeHinweis = (text) => { hinweis.textContent = text; hinweis.hidden = false; };
+    const auswerten = (eingabe, richtig, soll) => {
+      const ts = teilStand(I.id, t.id);
       ts.versuche++;
       ts.eingaben.push(eingabe);
-      ts.hinweis = !richtig && t.typ === "zahl" ? diagnose(eingabe, t) : "";
+      ts.hinweis = !richtig && t.typ === "zahl" ? diagnose(eingabe, { ...t, wert: soll }) : "";
+      if (!richtig && t.typ === "zahl" && Number.isFinite(ts.ueberschlag) && ts.ueberschlag !== 0) {
+        const z = zahlenAusEingabe(eingabe)[0];
+        const q = z / ts.ueberschlag;
+        if (Number.isFinite(q) && (q > 1.6 || q < 1 / 1.6)) ts.hinweis = (ts.hinweis ? ts.hinweis + " " : "") + "Außerdem passt dein Ergebnis nicht zu deinem Überschlag.";
+      }
       if (richtig) {
         ts.richtig = true; ts.fertig = true;
-        toast(zufall(LOB));
+        const ue = t.typ === "zahl" && Number.isFinite(ts.ueberschlag) && Math.abs(ts.ueberschlag - soll) <= 0.3 * Math.abs(soll);
+        toast(ue ? "Richtig, und dein Überschlag hat gepasst! 🎯" : zufall(LOB));
       } else if (ts.versuche >= 2) {
         ts.fertig = true;
         themaFehler(t.thema);
       }
       speichern();
-      neuZeichnen(a, t);
+      neuZeichnen(I, t);
     };
-    if (t.typ === "zahl") {
-      const feld = form.querySelector("input");
+    if (t.typ === "zahl" || t.typ === "schaetzung") {
+      const feld = form.querySelector(".ergebnis-feld");
+      const ueFeld = form.querySelector(".ue-feld");
       form.addEventListener("submit", (e) => {
         e.preventDefault();
         const wert = feld.value.trim();
         if (!wert) return;
         if (!zahlenAusEingabe(wert).length) { feld.setCustomValidity("Bitte eine Zahl eingeben, z. B. 12,97"); feld.reportValidity(); return; }
-        auswerten(wert, istRichtig(wert, t.wert, t.abs));
+        const ts = teilStand(I.id, t.id);
+        if (ueFeld && ueFeld.value.trim()) {
+          const u = zahlenAusEingabe(ueFeld.value)[0];
+          if (Number.isFinite(u)) ts.ueberschlag = u;
+        }
+        if (t.typ === "schaetzung") {
+          const z = zahlenAusEingabe(wert)[0];
+          const ok = z >= t.bereich[0] && z <= t.bereich[1];
+          if (ok) ts.zahl = z;
+          auswerten(wert, ok, t.wert);
+          return;
+        }
+        const soll = sollwert(I, t);
+        let r = pruefe(wert, soll, t.abs, t.stellen);
+        for (const w of t.auch || []) {
+          if (r.richtig) break;
+          const r2 = pruefe(wert, w, t.abs, t.stellen);
+          if (r2.richtig || (!r2.rundung && r.rundung)) r = r2;
+        }
+        if (!r.richtig && !r.rundung) {
+          zeigeHinweis(`Fast! Achte auf die Rundung: ${rundungText(t.stellen)} Das kostet keinen Versuch.`);
+          feld.focus();
+          return;
+        }
+        if (r.richtig) ts.zahl = r.zahl;
+        auswerten(wert, r.richtig, soll);
       });
-      feld.addEventListener("input", () => feld.setCustomValidity(""));
-    } else {
+      feld.addEventListener("input", () => { feld.setCustomValidity(""); hinweis.hidden = true; });
+    } else if (form.classList.contains("begruendung")) {
       const text = form.querySelector("textarea");
-      if (text) text.addEventListener("input", () => { teilStand(a.id, t.id).freitext = text.value.slice(0, 600); speichern(); });
+      text.addEventListener("input", () => { teilStand(I.id, t.id).freitext = text.value.slice(0, 600); speichern(); hinweis.hidden = true; });
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const inhalt = text.value.trim();
+        if (inhalt.length < MIN_BEGRUENDUNG || inhalt.split(/\s+/).length < 4) {
+          zeigeHinweis("Schreib mindestens einen ganzen Satz in eigenen Worten. Es muss noch nicht perfekt sein.");
+          text.focus();
+          return;
+        }
+        const ts = teilStand(I.id, t.id);
+        ts.freitext = inhalt.slice(0, 600);
+        ts.freitextFest = true;
+        speichern();
+        neuZeichnen(I, t, true);
+      });
+    } else {
       form.addEventListener("submit", (e) => {
         e.preventDefault();
         const wahl = t.schritte.map((s, si) => form.querySelector(`input[name="s${si}"]:checked`));
@@ -334,19 +436,26 @@
       });
     }
     const hk = form.querySelector(".hilfe-knopf");
-    if (hk) hk.addEventListener("click", () => { teilStand(a.id, t.id).hilfen++; speichern(); neuZeichnen(a, t, true); });
+    if (hk) hk.addEventListener("click", () => {
+      const ts = teilStand(I.id, t.id);
+      const text = form.querySelector("textarea");
+      if (text) ts.freitext = text.value.slice(0, 600);
+      ts.hilfen++;
+      speichern();
+      neuZeichnen(I, t, true);
+    });
   }
 
-  function neuZeichnen(a, t, fokus) {
+  function neuZeichnen(I, t, fokus) {
     const li = document.getElementById("teil-" + t.id);
-    li.innerHTML = teilHtml(a, t);
-    verdrahteTeil(a, t);
-    const ts = teilStand(a.id, t.id);
+    li.innerHTML = teilHtml(I, t);
+    verdrahteTeil(I, t);
+    const ts = teilStand(I.id, t.id);
     if (ts.fertig) {
-      const naechster = a.teile.find((x) => !teilStand(a.id, x.id).fertig);
-      if (naechster) document.querySelector(`#teil-${naechster.id} input`)?.focus();
-    } else if (fokus) li.querySelector("input")?.focus();
-    abschlussPruefen(a);
+      const naechster = I.teile.find((x) => !teilStand(I.id, x.id).fertig);
+      if (naechster) document.querySelector(`#teil-${naechster.id} .ergebnis-feld, #teil-${naechster.id} textarea, #teil-${naechster.id} input[type=radio]`)?.focus();
+    } else if (fokus) li.querySelector(".ergebnis-feld, textarea, input[type=radio]")?.focus();
+    abschlussPruefen(I);
   }
 
   function themaFehler(thema) {
@@ -354,40 +463,60 @@
     if (stand.themaFehler[thema] % K.WIEDERHOLUNG_AB === 0) setTimeout(() => zeigeKarte(thema, true), 400);
   }
 
-  function abschlussPruefen(a) {
-    const st = aufgabenStand(a.id);
-    const alleFertig = a.teile.every((t) => teilStand(a.id, t.id).fertig);
+  // Neuer Durchgang mit dem nächsten Zahlensatz. nurVerpasste: richtig gelöste Teilaufgaben werden übernommen.
+  function neuerDurchgang(a, nurVerpasste) {
+    const alt = stand.aufgaben[a.id];
+    const durchgang = (alt.durchgang || 1) + 1;
+    const teile = {};
+    if (nurVerpasste) for (const t of a.teile) {
+      const ts = alt.teile[t.id];
+      if (ts?.richtig) teile[t.id] = { versuche: ts.versuche, richtig: true, fertig: true, hilfen: ts.hilfen || 0, eingaben: ["(übernommen)"], freitext: ts.freitext || "", freitextFest: true, uebernommen: true };
+    }
+    stand.aufgaben[a.id] = { teile, abgeschlossen: false, durchgang };
+    speichern();
+    zeigeAufgabe(a.id);
+  }
+
+  function abschlussPruefen(I) {
+    const a = AUFGABEN.find((x) => x.id === I.id);
+    const st = aufgabenStand(I.id);
+    const alleFertig = I.teile.every((t) => teilStand(I.id, t.id).fertig);
     const box = document.getElementById("abschluss");
     if (!alleFertig) { box.innerHTML = ""; return; }
-    const ausw = auswertung(a);
+    const ausw = auswertung(I);
     if (!st.abgeschlossen) {
       st.abgeschlossen = true;
       st.zeit = Date.now();
       speichern();
-      ergebnisSenden(a, ausw);
+      ergebnisSenden(I, ausw);
       meilensteinePruefen();
     }
     const naechste = vorschlag();
-    const satz = ausw.prozent === 100 ? "Perfekt! Alle Teilaufgaben richtig." : ausw.prozent >= 75 ? "Sehr gut gemacht!" : ausw.prozent >= 50 ? "Gute Arbeit, du bist auf dem richtigen Weg." : "Dranbleiben lohnt sich! Wiederhole die Merkkarten und versuch die Aufgabe später noch einmal.";
+    const satz = ausw.prozent === 100 ? "Perfekt! Alle Teilaufgaben richtig." : ausw.prozent >= 75 ? "Sehr gut gemacht!" : ausw.prozent >= 50 ? "Gute Arbeit, du bist auf dem richtigen Weg." : "Dranbleiben lohnt sich! Sieh dir die Lösungswege an und übe die verpassten Teilaufgaben noch einmal.";
+    const wege = K.LOESUNGSWEG_ZEIGEN === false ? "" : `
+        <details class="loesungswege"${ausw.prozent < 100 ? " open" : ""}><summary>📝 Lösungswege ansehen</summary>
+          <ul>${I.teile.map((t) => { const ts = teilStand(I.id, t.id); return `<li><b>${t.marke}</b> <span class="${ts.richtig ? "gut" : "schlecht"}">${ts.richtig ? "✓" : "✗"}</span> ${esc(wegText(I, t))}</li>`; }).join("")}</ul>
+          <p class="klein">Vergleiche mit deinem Heft: Wo bist du anders vorgegangen?</p>
+        </details>`;
     box.innerHTML = `
       <section class="karte ergebnis ${ausw.prozent >= 75 ? "feiern" : ""}">
         <h2>Aufgabe abgeschlossen: ${ausw.punkte} von ${ausw.max} Punkten (${ausw.prozent} %)</h2>
         <p>${satz}</p>
+        ${wege}
         <p class="klein" id="sendestatus">${st.gesendet ? "✓ Ergebnis wurde eingetragen." : "Ergebnis wird eingetragen …"}</p>
         <div class="knopfreihe">
           ${naechste ? `<button class="knopf haupt" data-weiter="${naechste.id}">Weiter: ${esc(naechste.titel)}${naechste.pflicht ? " (Pflicht)" : ""}</button>` : ""}
-          <button class="knopf leise" id="nochmal">Aufgabe neu rechnen</button>
+          ${ausw.prozent < 100 ? `<button class="knopf leise" id="nurVerpasste">🔁 Verpasste Teilaufgaben üben${I.neueZahlen ? " (neue Zahlen)" : ""}</button>` : ""}
+          <button class="knopf leise" id="nochmal">${I.neueZahlen ? "Ganze Aufgabe mit neuen Zahlen" : "Aufgabe neu rechnen"}</button>
           <button class="knopf leise" id="zurUebersicht">Zur Übersicht</button>
         </div>
       </section>`;
     box.querySelector("[data-weiter]")?.addEventListener("click", (e) => zeigeAufgabe(+e.currentTarget.dataset.weiter));
     document.getElementById("zurUebersicht").addEventListener("click", zeigeUebersicht);
+    document.getElementById("nurVerpasste")?.addEventListener("click", () => neuerDurchgang(a, true));
     document.getElementById("nochmal").addEventListener("click", () => {
-      if (!confirm("Aufgabe noch einmal von vorn rechnen? Dein bisheriges Ergebnis bleibt bei deiner Lehrkraft gespeichert.")) return;
-      const durchgang = (st.durchgang || 1) + 1;
-      stand.aufgaben[a.id] = { teile: {}, abgeschlossen: false, durchgang };
-      speichern();
-      zeigeAufgabe(a.id);
+      if (!confirm(`Die ganze Aufgabe noch einmal${I.neueZahlen ? " mit neuen Zahlen" : ""} rechnen? Dein bisheriges Ergebnis bleibt bei deiner Lehrkraft gespeichert.`)) return;
+      neuerDurchgang(a, false);
     });
   }
 
@@ -481,6 +610,8 @@
   }
 
   function toast(text, dauer = 1800) {
+    // Nur eine Meldung zur Zeit, damit sich Meldungen auf dem Handy nicht überlagern
+    document.querySelectorAll(".toast").forEach((alt) => alt.remove());
     const t = document.createElement("div");
     t.className = "toast";
     t.textContent = text;

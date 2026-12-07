@@ -1,11 +1,16 @@
 # Kreis und Körper im Alltag (Klasse 10)
 
-Lernapp zum Aufgabenblatt „Kreis und Körper im Alltag“ (Abschluss der Reihe, Doppelstunde 4) mit 15 Aufgaben zu Kreis, Zylinder, Kegel, Pyramide und Kugel. Sie funktioniert wie die Sterne-App im Hauptordner, ist aber vollständig getrennt: eigene Google-Tabelle, eigenes Skript, eigenes Admin-Passwort, eigener Speicher im Browser.
+Lernapp zum Aufgabenblatt „Kreis und Körper im Alltag“ (Abschluss der Reihe, Doppelstunde 4) mit 16 Aufgaben zu Kreis, Zylinder, Kegel, Pyramide und Kugel. Sie funktioniert wie die Sterne-App im Hauptordner, ist aber vollständig getrennt: eigene Google-Tabelle, eigenes Skript, eigenes Admin-Passwort, eigener Speicher im Browser.
 
-- **Pflichtaufgaben** 1, 3, 7, 10, 13 und 15 tragen das Etikett „Pflicht“ und stehen in der Übersicht oben. Die übrigen Aufgaben sind nach Stationen sortiert.
+- **Pflichtaufgaben** 1, 3, 7, 10, 12, 13 und 15 tragen das Etikett „Pflicht“ und stehen in der Übersicht oben. Die Louvre-Pyramide (12) ist gegenüber dem Papierblatt dazugekommen, damit die Pflicht auch Pyramide und Pyramidenvolumen abdeckt. Die übrigen Aufgaben sind nach Stationen sortiert. Aufgaben, die zu zwei Stationen gehören, nennen beide (z. B. Springbrunnen: Stationen 2 und 3).
 - **Sterne = Anforderungsbereich** jeder Teilaufgabe: ★ AFB I, ★★ AFB II, ★★★ AFB III.
-- **Zahlen-Teilaufgaben** werden sofort geprüft (±1 % Toleranz, bei „runde auf ganze Hundert“ eine feste Toleranz), zwei Versuche, zwei Hilfen ohne Lösung. Typische Fehlwerte (z. B. Durchmesser statt Radius, Drittel vergessen, g statt kg) stehen bei der Teilaufgabe unter `fehler` und bekommen einen gezielten Hinweis.
-- **Begründungs-Teilaufgaben** sind Auswahlaufgaben („stimmt / stimmt nicht“ und die passende Begründung), automatisch geprüft. Dazu gibt es ein freiwilliges Textfeld für eine eigene Begründung, das die Lehrkraft im Adminbereich liest.
+- **Zahlen-Teilaufgaben** werden sofort geprüft, zwei Versuche, zwei Hilfen ohne Lösung. Die App prüft auch die verlangte Rundung: erlaubt ist eine halbe Einheit der verlangten Stelle (mindestens ±0,4 % für gerundete Zwischenergebnisse). Stimmt der Wert, aber nicht die Rundung (z. B. 223,1 statt 223), gibt es einen Hinweis, der keinen Versuch kostet. Typische Fehlwerte (z. B. Durchmesser statt Radius, Drittel vergessen, g statt kg) stehen bei der Teilaufgabe unter `fehler` und bekommen einen gezielten Hinweis.
+- **Überschlag:** Bei jeder Zahlen-Teilaufgabe kann man freiwillig zuerst einen Überschlag eintragen. Nach dem Prüfen sagt die App, ob er gepasst hat.
+- **Begründungs-Teilaufgaben:** Zuerst schreiben die Lernenden eine eigene Begründung (Pflicht, mindestens ein Satz), erst danach erscheint die Auswahl („stimmt / stimmt nicht“ und die passende Begründung). Die Texte liest die Lehrkraft im Adminbereich.
+- **Lösungswege:** Nach Abschluss einer Aufgabe kann man die Rechenwege aller Teilaufgaben aufklappen (abschaltbar in `js/config.js`, `LOESUNGSWEG_ZEIGEN`).
+- **Üben mit neuen Zahlen:** Jede Aufgabe hat zwei Zahlensätze (`varianten` in `js/aufgaben.js`). Der 1. Durchgang entspricht dem Papierblatt. „Verpasste Teilaufgaben üben“ startet einen neuen Durchgang mit dem anderen Zahlensatz, in dem nur die verpassten Teilaufgaben neu gerechnet werden; richtig gelöste werden übernommen und zeigen den Kontrollwert für die neuen Zahlen.
+- **Offene Aufgabe 16 (Litfaßsäule):** Die Lernenden schätzen die Maße mithilfe einer Person in der Skizze, rechnen mit ihren eigenen Annahmen weiter und bewerten ihr Modell.
+- Status in der Übersicht: „✓ gelöst“ erst ab 50 % der Punkte, sonst „bearbeitet“.
 - Nach zwei verfehlten Teilaufgaben zum selben Thema erscheint eine **Wiederholungskarte**.
 - Name ohne Klasse, Bindung an das Gerät, Abmelden, Fortschritt laden, Adminbereich mit CSV-Export und Neustart wie in der Sterne-App. Bei gleichen Namen geben Lernende zwei Buchstaben des Nachnamens ein.
 - Die Schüler-App verlinkt den Adminbereich nicht. Die Adresse `…/kreis-koerper/admin.html` kennt nur die Lehrkraft.
@@ -22,6 +27,8 @@ Lernapp zum Aufgabenblatt „Kreis und Körper im Alltag“ (Abschluss der Reihe
 - 13c: AFB II.
 - 15a: in Zylinderteil (AFB I) und Gesamtvolumen (AFB II) geteilt; 15c in Einzelschritte.
 - AFB nach Prüfung angepasst: 3c1, 5c1 und 15c2 AFB II (Rechnung nach bekanntem Weg), 15c3 AFB I (O = 4πr² mit bekanntem r).
+- Aufgabe 12 ist Pflicht, Aufgabe 16 (Litfaßsäule, offene Modellierungsaufgabe) ist neu.
+- 15g: Der Begründungstext fragt jetzt nach dem Vergleich und einem Grund für den Zylindertank.
 
 ## Einrichtung (einmalig, etwa 10 Minuten)
 
@@ -47,4 +54,4 @@ Alle Aufgaben stehen in [`js/aufgaben.js`](js/aufgaben.js). Nach jeder Änderung
 node kreis-koerper/tools/pruefe-aufgaben.js
 ```
 
-Das Skript prüft den Aufbau und ob die gerundeten Werte vom Lösungsblatt als richtig erkannt werden. Das Lösungsblatt selbst gehört nicht in dieses öffentliche Repository.
+Das Skript prüft den Aufbau, die Rundungsangaben und ob die gerundeten Werte vom Lösungsblatt als richtig erkannt werden, für jeden Zahlensatz. Das Lösungsblatt selbst gehört nicht in dieses öffentliche Repository.

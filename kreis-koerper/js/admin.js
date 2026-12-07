@@ -142,7 +142,7 @@
     }
     if (!gruppen.size) return "";
     const sortiert = [...gruppen.values()].sort((x, y) => x.aufgabe - y.aufgabe || x.teil.localeCompare(y.teil));
-    return `<section class="karte"><h2>Eigene Begründungen</h2><p class="klein">Freiwillige Texte zu den Auswahl-Teilaufgaben. ✓/✗ zeigt, ob die Auswahl richtig war.</p>` +
+    return `<section class="karte"><h2>Eigene Begründungen</h2><p class="klein">Texte, die die Lernenden vor der Auswahl in eigenen Worten schreiben. ✓/✗ zeigt, ob die anschließende Auswahl richtig war.</p>` +
       sortiert.map((g) => {
         const a = AUFGABEN.find((x) => x.id === g.aufgabe), t = teilVon(g.aufgabe, g.teil);
         return `<details><summary><b>${g.aufgabe}${esc(t?.marke || g.teil)} ${esc(a?.titel || "")}</b> · ${g.liste.length} Text(e)</summary>
