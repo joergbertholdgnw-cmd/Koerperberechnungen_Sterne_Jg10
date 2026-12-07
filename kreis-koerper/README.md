@@ -13,7 +13,7 @@ Lernapp zum Aufgabenblatt „Kreis und Körper im Alltag“ (Abschluss der Reihe
 - Status in der Übersicht: „✓ gelöst“ erst ab 50 % der Punkte, sonst „bearbeitet“.
 - Nach zwei verfehlten Teilaufgaben zum selben Thema erscheint eine **Wiederholungskarte**.
 - Name ohne Klasse, Bindung an das Gerät, Abmelden, Fortschritt laden, Adminbereich mit CSV-Export und Neustart wie in der Sterne-App. Bei gleichen Namen geben Lernende zwei Buchstaben des Nachnamens ein.
-- Die Schüler-App verlinkt den Adminbereich nicht. Die Adresse `…/kreis-koerper/admin.html` kennt nur die Lehrkraft.
+- Unten auf der Seite führt der Link „Bereich für Lehrkräfte“ zu `admin.html`. Der Bereich ist durch das Admin-Passwort im Google-Skript geschützt.
 - Die Übersicht im Adminbereich zeigt das Ergebnis des ersten Durchgangs, bei Wiederholung zusätzlich das beste („40 → 100“).
 - Das Google-Skript berechnet die Punkte selbst aus den Teilaufgaben und übernimmt sie nicht vom Gerät.
 
